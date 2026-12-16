@@ -1,0 +1,1 @@
+import RbLean.Ruby.Hash
