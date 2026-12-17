@@ -1,0 +1,5 @@
+name = "rblean_ruby"
+defaultTargets = ["RbLean"]
+
+[[lean_lib]]
+name = "RbLean"
