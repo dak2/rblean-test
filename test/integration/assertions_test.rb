@@ -1,0 +1,31 @@
+# frozen_string_literal: true
+
+require_relative "../test_helper"
+
+class AssertionsIntegrationTest < Minitest::Test
+  include TestHelper
+  include RbLean::Test::Assertions
+
+  def setup
+    skip "lean not found" unless lean_available?
+  end
+
+  def test_proves
+    assert_proves("theorem double_even (n : Nat) : (2 * n) % 2 = 0 := by omega")
+    assert_proves("example (p : Prop) : p ∨ ¬p := Classical.em p")
+  end
+
+  def test_reports_lean_errors
+    e = assert_raises(Minitest::Assertion) { assert_proves("theorem t : 1 = 2 := by decide") }
+    assert_match(/\ALean reported errors:\n1:24: Tactic `decide` proved/, e.message)
+  end
+
+  def test_rejects_sorry
+    refute_proves("theorem t : 1 = 2 := sorry")
+    refute_proves("example : 1 = 2 := sorry")
+  end
+
+  def test_rejects_own_axioms
+    refute_proves("axiom bad : 1 = 2\ntheorem t : 1 = 2 := bad")
+  end
+end
