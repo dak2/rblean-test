@@ -21,6 +21,14 @@ class ConfigurationTest < Minitest::Test
     RbLean::Test.timeout = before
   end
 
+  def test_scratch
+    before = RbLean::Test.scratch
+    RbLean::Test.scratch = 4
+    assert_equal 4, RbLean::Test.scratch
+  ensure
+    RbLean::Test.scratch = before
+  end
+
   def test_settings_are_fixed_once_the_server_starts
     RbLean::Test.instance_variable_set(:@server, Object.new)
     e = assert_raises(RbLean::Error) { RbLean::Test.timeout = 1 }
