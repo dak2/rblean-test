@@ -21,6 +21,14 @@ module RbLean
         assert found.nil?, message(msg, "") { "#{property} fails for inputs #{mu_pp(inputs)}: the block returned #{mu_pp(result)}" }
       end
 
+      def assert_lean_equal(expected, term, source = "", msg = nil)
+        actual = lean_server.eval(term, source)
+      rescue TermError, SourceError => e
+        flunk message(msg, "") { "Lean could not evaluate #{term}:\n#{e.message}" }
+      else
+        assert_equal expected, actual, msg
+      end
+
       private
 
       def lean_server = Test.server
