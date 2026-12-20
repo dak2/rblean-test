@@ -18,6 +18,7 @@ class AssertionsIntegrationTest < Minitest::Test
   def test_reports_lean_errors
     e = assert_raises(Minitest::Assertion) { assert_proves("theorem t : 1 = 2 := by decide") }
     assert_match(/\ALean reported errors:\n1:24: Tactic `decide` proved/, e.message)
+    assert e.message.end_with?("\n  theorem t : 1 = 2 := by decide"), e.message
   end
 
   def test_rejects_sorry
