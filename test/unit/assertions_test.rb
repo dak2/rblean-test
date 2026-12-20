@@ -14,6 +14,7 @@ class AssertionsTest < Minitest::Test
 
     def counterexample(_name, _source, count:)
       raise ArgumentError unless count == 100
+      raise found if found.is_a?(Exception)
 
       found
     end
@@ -75,6 +76,13 @@ class AssertionsTest < Minitest::Test
     with_value(RbLean::TermError.new("unknown identifier 'f'")) do
       e = assert_raises(Minitest::Assertion) { assert_lean_equal(1, "f") }
       assert_equal "Lean could not evaluate f:\nunknown identifier 'f'", e.message
+    end
+  end
+
+  def test_assert_holds_fails_when_lean_cannot_check
+    with_found(RbLean::TermError.new("no values of T can be generated")) do
+      e = assert_raises(Minitest::Assertion) { assert_holds("p", "") { 0 } }
+      assert_equal "Lean could not check p:\nno values of T can be generated", e.message
     end
   end
 

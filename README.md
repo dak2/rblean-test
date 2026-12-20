@@ -62,7 +62,7 @@ def test_double
 end
 ```
 
-A failure shows the smallest input found:
+A failure shows the smallest input found, or Lean's error when it cannot check the property:
 
 ```
 doubles fails for inputs [0]: the block returned 2
