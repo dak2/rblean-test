@@ -34,6 +34,8 @@ class AssertionsIntegrationTest < Minitest::Test
     assert_holds("doubles", source) { |n| n * 2 }
     e = assert_raises(Minitest::Assertion) { assert_holds("doubles", source) { |n| n + 2 } }
     assert_equal "doubles fails for inputs [0]: the block returned 2", e.message
+    e = assert_raises(Minitest::Assertion) { assert_holds("missing", source) { 0 } }
+    assert_match(/\ALean could not check missing:\n/, e.message)
   end
 
   def test_lean_equal
