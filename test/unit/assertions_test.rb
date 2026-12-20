@@ -5,7 +5,13 @@ require_relative "../test_helper"
 class AssertionsTest < Minitest::Test
   include RbLean::Test::Assertions
 
-  FakeServer = Struct.new(:axioms) do
+  FakeServer = Struct.new(:axioms, :found) do
+    def counterexample(_name, _source, count:)
+      raise ArgumentError unless count == 100
+
+      found
+    end
+
     def declaration_axioms(_source)
       raise axioms if axioms.is_a?(Exception)
 
@@ -43,7 +49,20 @@ class AssertionsTest < Minitest::Test
     end
   end
 
+  def test_assert_holds
+    with_found(nil) { assert_holds("doubles", "") { 0 } }
+    with_found([[0], 2]) do
+      e = assert_raises(Minitest::Assertion) { assert_holds("doubles", "") { 0 } }
+      assert_equal "doubles fails for inputs [0]: the block returned 2", e.message
+    end
+  end
+
   private
+
+  def with_found(found)
+    @fake = FakeServer.new(nil, found)
+    yield
+  end
 
   # Not Test.server: unit tests run without Lean.
   def lean_server = @fake

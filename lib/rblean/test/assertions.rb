@@ -15,6 +15,12 @@ module RbLean
         refute lean_proof_failure(source).nil?, message(msg, "") { "Expected Lean not to prove:\n#{source}" }
       end
 
+      def assert_holds(property, source, count: 100, msg: nil, &)
+        found = lean_server.counterexample(property, source, count:, &)
+        inputs, result = found
+        assert found.nil?, message(msg, "") { "#{property} fails for inputs #{mu_pp(inputs)}: the block returned #{mu_pp(result)}" }
+      end
+
       private
 
       def lean_server = Test.server
