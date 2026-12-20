@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.2.0](https://github.com/dak2/rblean-test/compare/v0.1.0...v0.2.0) (2026-12-20)
+
+
+### ⚠ BREAKING CHANGES
+
+* assert_holds takes msg as its third positional argument.
+
+### Features
+
+* add assert_lean_equal ([#8](https://github.com/dak2/rblean-test/issues/8)) ([b79a675](https://github.com/dak2/rblean-test/commit/b79a675bea99508f40b03d698471646b87af4ecf))
+* add rake lean:check ([#11](https://github.com/dak2/rblean-test/issues/11)) ([fe7efb8](https://github.com/dak2/rblean-test/commit/fe7efb8ac8986cdd99272cbf9c3848759088be2e))
+* add RbLean::Test.timeout ([#13](https://github.com/dak2/rblean-test/issues/13)) ([ff48f6b](https://github.com/dak2/rblean-test/commit/ff48f6b0295387d92c95f5a2150623550d6fb69b))
+
+
+### Bug Fixes
+
+* make assert_holds fail on Lean errors and take msg like the others ([#12](https://github.com/dak2/rblean-test/issues/12)) ([ea888dc](https://github.com/dak2/rblean-test/commit/ea888dc33dd695ac37548eb9ebfe0c8529d15aba))
+
 ## 0.1.0 (2026-12-20)
 
 
