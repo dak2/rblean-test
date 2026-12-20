@@ -92,6 +92,17 @@ Set `RbLean::Test.project` before the first assertion to import the project's mo
 RbLean::Test.project = "lean"
 ```
 
+### Re-check every proof with the kernel
+
+Assertions use Lean's language server. For the final word, `RbLean::Test::RakeTask` defines `rake lean:check`, which runs `lake check` on the Lake project through [`RbLean.check`](https://github.com/dak2/rblean#verify-a-whole-project). It needs Linux with [bubblewrap](https://github.com/containers/bubblewrap). Run it in CI.
+
+```ruby
+# Rakefile
+require "rblean/test/rake_task"
+
+RbLean::Test::RakeTask.new(project: "lean")  # paranoid: true for lake check --paranoid
+```
+
 ## Design
 
 See [docs/design.md](docs/design.md).
