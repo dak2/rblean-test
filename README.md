@@ -105,6 +105,10 @@ require "rblean/test/rake_task"
 RbLean::Test::RakeTask.new(project: "lean")  # paranoid: true for lake check --paranoid
 ```
 
+## Example
+
+[examples/double](examples/double) connects a Lean definition, its proof and a Ruby implementation in one test file.
+
 ## Design
 
 See [docs/design.md](docs/design.md).

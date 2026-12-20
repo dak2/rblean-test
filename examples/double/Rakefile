@@ -1,0 +1,5 @@
+# frozen_string_literal: true
+
+require "rblean/test/rake_task"
+
+RbLean::Test::RakeTask.new(project: File.join(__dir__, "lean"))
