@@ -1,0 +1,78 @@
+# rblean-test
+
+Prove Lean theorems in Ruby tests. Built on [RbLean](https://github.com/dak2/rblean).
+
+## Requirements
+
+- Lean, installed with [elan](https://github.com/leanprover/elan).
+- Ruby 4.0 or later.
+
+## Installation
+
+```ruby
+# Gemfile
+gem "rblean-test", group: :test
+```
+
+## Usage
+
+Include `RbLean::Test::Assertions` in a Minitest test case.
+
+```ruby
+require "rblean/test"
+require "minitest/autorun"
+
+class DoubleTest < Minitest::Test
+  include RbLean::Test::Assertions
+
+  def test_double_is_even
+    assert_proves(<<~LEAN)
+      theorem double_even (n : Nat) : (2 * n) % 2 = 0 := by omega
+    LEAN
+  end
+
+  def test_sorry_is_not_a_proof
+    refute_proves("theorem t : 1 = 2 := sorry")
+  end
+end
+```
+
+`assert_proves` passes when Lean reports no error and every declaration depends only on `propext`, `Classical.choice` and `Quot.sound`. `sorry` or an axiom of your own fails it:
+
+```
+Lean reported errors:
+1:24: Tactic `decide` proved that the proposition
+  1 = 2
+is false
+```
+
+```
+Proofs depend on axioms beyond propext, Classical.choice, Quot.sound:
+t: sorryAx
+```
+
+All assertions share one Lean server, started by the first one and stopped after the tests.
+
+### Use a Lake project
+
+Set `RbLean::Test.project` before the first assertion to import the project's modules. Run `lake build` there first.
+
+```ruby
+RbLean::Test.project = "lean"
+```
+
+## Design
+
+See [docs/design.md](docs/design.md).
+
+## Development
+
+```sh
+bundle install
+bundle exec rake test   # integration tests skip without Lean
+bundle exec rubocop
+```
+
+## License
+
+[MIT](LICENSE.txt)
