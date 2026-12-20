@@ -28,4 +28,11 @@ class AssertionsIntegrationTest < Minitest::Test
   def test_rejects_own_axioms
     refute_proves("axiom bad : 1 = 2\ntheorem t : 1 = 2 := bad")
   end
+
+  def test_holds
+    source = "def doubles (n m : Nat) : Bool := m == 2 * n"
+    assert_holds("doubles", source) { |n| n * 2 }
+    e = assert_raises(Minitest::Assertion) { assert_holds("doubles", source) { |n| n + 2 } }
+    assert_equal "doubles fails for inputs [0]: the block returned 2", e.message
+  end
 end

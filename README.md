@@ -51,6 +51,27 @@ Proofs depend on axioms beyond propext, Classical.choice, Quot.sound:
 t: sorryAx
 ```
 
+### Test Ruby code against a Lean property
+
+`assert_holds` runs the block on values generated from a Lean property's argument types and asks Lean whether each result satisfies it. The property returns `Bool`, and its last argument is the block's result. This tests the Ruby code on many values; it does not prove it.
+
+```ruby
+def test_double
+  source = "def doubles (n m : Nat) : Bool := m == 2 * n"
+  assert_holds("doubles", source) { |n| n * 2 }
+end
+```
+
+A failure shows the smallest input found:
+
+```
+doubles fails for inputs [0]: the block returned 2
+```
+
+Pass `count:` to change the number of generated inputs (default 100).
+
+### Server
+
 All assertions share one Lean server, started by the first one and stopped after the tests.
 
 ### Use a Lake project
