@@ -15,6 +15,15 @@ module RbLean
         refute lean_proof_failure(source).nil?, message(msg, "") { "Expected Lean not to prove:\n#{source}" }
       end
 
+      def assert_theorem(name, source = "", msg = nil)
+        axioms = lean_server.axioms(name, source)
+      rescue TermError, SourceError => e
+        flunk message(msg, "") { "Lean could not find #{name}:\n#{e.message}" }
+      else
+        extra = axioms - STANDARD_AXIOMS
+        assert extra.empty?, message(msg, "") { "#{name} depends on axioms beyond #{STANDARD_AXIOMS.join(", ")}: #{extra.join(", ")}" }
+      end
+
       def assert_holds(property, source, msg = nil, count: 100, &)
         found = lean_server.counterexample(property, source, count:, &)
       rescue TermError, SourceError => e
