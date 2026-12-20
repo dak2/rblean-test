@@ -51,6 +51,18 @@ Proofs depend on axioms beyond propext, Classical.choice, Quot.sound:
 t: sorryAx
 ```
 
+### Check a proof in a Lean file
+
+Keep proofs in the Lake project's `.lean` files and check them by name. `assert_theorem` passes when the declaration depends only on the three standard axioms.
+
+```ruby
+RbLean::Test.project = "lean"
+
+def test_double_even
+  assert_theorem("double_even", "import Double")
+end
+```
+
 ### Test Ruby code against a Lean property
 
 `assert_holds` runs the block on values generated from a Lean property's argument types and asks Lean whether each result satisfies it. The property returns `Bool`, and its last argument is the block's result. This tests the Ruby code on many values; it does not prove it.

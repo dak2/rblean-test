@@ -5,7 +5,13 @@ require_relative "../test_helper"
 class AssertionsTest < Minitest::Test
   include RbLean::Test::Assertions
 
-  FakeServer = Struct.new(:axioms, :found, :value) do
+  FakeServer = Struct.new(:declarations, :found, :value) do
+    def axioms(_name, _source)
+      raise value if value.is_a?(Exception)
+
+      value
+    end
+
     def eval(_term, _source)
       raise value if value.is_a?(Exception)
 
@@ -20,9 +26,9 @@ class AssertionsTest < Minitest::Test
     end
 
     def declaration_axioms(_source)
-      raise axioms if axioms.is_a?(Exception)
+      raise declarations if declarations.is_a?(Exception)
 
-      axioms
+      declarations
     end
   end
 
@@ -61,6 +67,18 @@ class AssertionsTest < Minitest::Test
     with_found([[0], 2]) do
       e = assert_raises(Minitest::Assertion) { assert_holds("doubles", "") { 0 } }
       assert_equal "doubles fails for inputs [0]: the block returned 2", e.message
+    end
+  end
+
+  def test_assert_theorem
+    with_value(%w[propext]) { assert_theorem("t") }
+    with_value(%w[propext sorryAx]) do
+      e = assert_raises(Minitest::Assertion) { assert_theorem("t") }
+      assert_equal "t depends on axioms beyond propext, Classical.choice, Quot.sound: sorryAx", e.message
+    end
+    with_value(RbLean::TermError.new("unknown constant 'u'")) do
+      e = assert_raises(Minitest::Assertion) { assert_theorem("u") }
+      assert_equal "Lean could not find u:\nunknown constant 'u'", e.message
     end
   end
 

@@ -17,6 +17,10 @@ class DoubleTest < Minitest::Test
     LEAN
   end
 
+  def test_lean_file_proof
+    assert_theorem("double_even", "import Double")
+  end
+
   def test_ruby_matches_lean
     assert_holds("isDouble", "import Double") { |n| double(n) }
   end

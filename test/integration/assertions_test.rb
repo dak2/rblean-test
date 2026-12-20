@@ -50,4 +50,13 @@ class AssertionsIntegrationTest < Minitest::Test
     e = assert_raises(Minitest::Assertion) { assert_lean_equal(1, "undefinedName") }
     assert_match(/\ALean could not evaluate undefinedName:\n/, e.message)
   end
+
+  def test_theorem
+    source = "theorem t : 1 + 1 = 2 := rfl\ntheorem u : 1 = 2 := sorry"
+    assert_theorem("t", source)
+    e = assert_raises(Minitest::Assertion) { assert_theorem("u", source) }
+    assert_equal "u depends on axioms beyond propext, Classical.choice, Quot.sound: sorryAx", e.message
+    e = assert_raises(Minitest::Assertion) { assert_theorem("missing", source) }
+    assert_match(/\ALean could not find missing:\n/, e.message)
+  end
 end
