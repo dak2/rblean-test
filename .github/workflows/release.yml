@@ -3,6 +3,8 @@ name: Release
 on:
   push:
     branches: [main]
+  # Not only on release: a publish that failed after its tag was pushed is retried by hand.
+  workflow_dispatch:
 
 jobs:
   release-please:
@@ -19,7 +21,7 @@ jobs:
 
   publish:
     needs: release-please
-    if: needs.release-please.outputs.release_created == 'true'
+    if: needs.release-please.outputs.release_created == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -34,3 +36,6 @@ jobs:
           ruby-version: "4.0"
           bundler-cache: true
       - uses: rubygems/release-gem@v1
+        with:
+          # Not left out: RubyGems.org creates a gem through a pending trusted publisher only for a named owner.
+          owner: ${{ vars.RUBYGEMS_OWNER_ID }}
