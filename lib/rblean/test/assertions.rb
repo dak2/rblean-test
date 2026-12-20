@@ -18,7 +18,7 @@ module RbLean
       def assert_holds(property, source, msg = nil, count: 100, &)
         found = lean_server.counterexample(property, source, count:, &)
       rescue TermError, SourceError => e
-        flunk message(msg, "") { "Lean could not check #{property}:\n#{e.message}" }
+        flunk message(msg, "") { "Lean could not check #{property}:\n#{lean_error_text(e, source)}" }
       else
         inputs, result = found
         assert found.nil?, message(msg, "") { "#{property} fails for inputs #{mu_pp(inputs)}: the block returned #{mu_pp(result)}" }
@@ -27,7 +27,7 @@ module RbLean
       def assert_lean_equal(expected, term, source = "", msg = nil)
         actual = lean_server.eval(term, source)
       rescue TermError, SourceError => e
-        flunk message(msg, "") { "Lean could not evaluate #{term}:\n#{e.message}" }
+        flunk message(msg, "") { "Lean could not evaluate #{term}:\n#{lean_error_text(e, source)}" }
       else
         assert_equal expected, actual, msg
       end
@@ -36,10 +36,21 @@ module RbLean
 
       def lean_server = Test.server
 
+      # Not Lean's line number alone: a heredoc in a test has no visible line numbers.
+      def lean_error_text(error, source)
+        return error.message unless error.is_a?(SourceError)
+
+        lines = source.lines
+        error.errors.map do |m|
+          code = lines[m.line - 1]&.chomp
+          ["#{m.line}:#{m.column}: #{m.text}", *("  #{code}" if code && !code.strip.empty?)].join("\n")
+        end.join("\n")
+      end
+
       def lean_proof_failure(source)
         axioms = lean_server.declaration_axioms(source)
       rescue SourceError => e
-        "Lean reported errors:\n#{e.message}"
+        "Lean reported errors:\n#{lean_error_text(e, source)}"
       else
         extra = axioms.filter_map do |name, list|
           rest = list - STANDARD_AXIOMS
