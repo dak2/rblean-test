@@ -10,24 +10,35 @@ module RbLean
     @lock = Mutex.new
     @server = nil
     @project = nil
+    @timeout = 60
 
     class << self
-      attr_reader :project
+      attr_reader :project, :timeout
 
       def project=(path)
-        @lock.synchronize do
-          raise Error, "set RbLean::Test.project before the first assertion" if @server
+        configure(:project, path)
+      end
 
-          @project = path
-        end
+      def timeout=(seconds)
+        configure(:timeout, seconds)
       end
 
       def server
         @lock.synchronize do
-          @server ||= RbLean.start(project: @project).tap do |s|
+          @server ||= RbLean.start(project: @project, timeout: @timeout).tap do |s|
             # Not at_exit: minitest/autorun runs the tests in its own at_exit, which may come after ours.
             Minitest.after_run { s.close }
           end
+        end
+      end
+
+      private
+
+      def configure(name, value)
+        @lock.synchronize do
+          raise Error, "set RbLean::Test.#{name} before the first assertion" if @server
+
+          instance_variable_set(:"@#{name}", value)
         end
       end
     end

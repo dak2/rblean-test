@@ -92,6 +92,8 @@ Set `RbLean::Test.project` before the first assertion to import the project's mo
 RbLean::Test.project = "lean"
 ```
 
+`RbLean::Test.timeout` sets the seconds each Lean call may take (default 60), for example when the project imports a large library.
+
 ### Re-check every proof with the kernel
 
 Assertions use Lean's language server. For the final word, `RbLean::Test::RakeTask` defines `rake lean:check`, which runs `lake check` on the Lake project through [`RbLean.check`](https://github.com/dak2/rblean#verify-a-whole-project). It needs Linux with [bubblewrap](https://github.com/containers/bubblewrap). Run it in CI.
