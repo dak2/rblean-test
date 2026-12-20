@@ -35,4 +35,17 @@ class AssertionsIntegrationTest < Minitest::Test
     e = assert_raises(Minitest::Assertion) { assert_holds("doubles", source) { |n| n + 2 } }
     assert_equal "doubles fails for inputs [0]: the block returned 2", e.message
   end
+
+  def test_lean_equal
+    assert_lean_equal(6, "Nat.gcd 12 18")
+    assert_lean_equal({ "x" => 1 }, "p", <<~LEAN)
+      import Lean
+      structure P where
+        x : Nat
+      deriving Lean.ToJson
+      def p : P := { x := 1 }
+    LEAN
+    e = assert_raises(Minitest::Assertion) { assert_lean_equal(1, "undefinedName") }
+    assert_match(/\ALean could not evaluate undefinedName:\n/, e.message)
+  end
 end

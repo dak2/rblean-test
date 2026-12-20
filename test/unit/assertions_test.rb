@@ -5,7 +5,13 @@ require_relative "../test_helper"
 class AssertionsTest < Minitest::Test
   include RbLean::Test::Assertions
 
-  FakeServer = Struct.new(:axioms, :found) do
+  FakeServer = Struct.new(:axioms, :found, :value) do
+    def eval(_term, _source)
+      raise value if value.is_a?(Exception)
+
+      value
+    end
+
     def counterexample(_name, _source, count:)
       raise ArgumentError unless count == 100
 
@@ -57,7 +63,27 @@ class AssertionsTest < Minitest::Test
     end
   end
 
+  def test_assert_lean_equal
+    with_value(6) { assert_lean_equal(6, "Nat.gcd 12 18") }
+    with_value(6) do
+      e = assert_raises(Minitest::Assertion) { assert_lean_equal(7, "Nat.gcd 12 18") }
+      assert_equal "Expected: 7\n  Actual: 6", e.message
+    end
+  end
+
+  def test_assert_lean_equal_fails_when_lean_cannot_evaluate
+    with_value(RbLean::TermError.new("unknown identifier 'f'")) do
+      e = assert_raises(Minitest::Assertion) { assert_lean_equal(1, "f") }
+      assert_equal "Lean could not evaluate f:\nunknown identifier 'f'", e.message
+    end
+  end
+
   private
+
+  def with_value(value)
+    @fake = FakeServer.new(nil, nil, value)
+    yield
+  end
 
   def with_found(found)
     @fake = FakeServer.new(nil, found)

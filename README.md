@@ -70,6 +70,16 @@ doubles fails for inputs [0]: the block returned 2
 
 Pass `count:` to change the number of generated inputs (default 100).
 
+### Compare a Lean value
+
+`assert_lean_equal` evaluates a Lean term, after an optional source, and compares its value with `assert_equal`. Values come back through `Lean.ToJson`, mapped as in [RbLean's `eval`](https://github.com/dak2/rblean#evaluate-a-lean-term).
+
+```ruby
+assert_lean_equal(6, "Nat.gcd 12 18")
+```
+
+When Lean cannot evaluate the term, the assertion fails with Lean's error.
+
 ### Server
 
 All assertions share one Lean server, started by the first one and stopped after the tests.
