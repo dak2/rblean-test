@@ -11,9 +11,10 @@ module RbLean
     @server = nil
     @project = nil
     @timeout = 60
+    @scratch = 1
 
     class << self
-      attr_reader :project, :timeout
+      attr_reader :project, :timeout, :scratch
 
       def project=(path)
         configure(:project, path)
@@ -23,9 +24,13 @@ module RbLean
         configure(:timeout, seconds)
       end
 
+      def scratch=(count)
+        configure(:scratch, count)
+      end
+
       def server
         @lock.synchronize do
-          @server ||= RbLean.start(project: @project, timeout: @timeout).tap do |s|
+          @server ||= RbLean.start(project: @project, timeout: @timeout, scratch: @scratch).tap do |s|
             # Not at_exit: minitest/autorun runs the tests in its own at_exit, which may come after ours.
             Minitest.after_run { s.close }
           end

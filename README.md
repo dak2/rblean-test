@@ -105,6 +105,8 @@ Set `RbLean::Test.project` before the first assertion to import the project's mo
 RbLean::Test.project = "lean"
 ```
 
+`RbLean::Test.scratch` sets how many Lean calls run at once (default 1). Raise it with Minitest's `parallelize_me!`.
+
 `RbLean::Test.timeout` sets the seconds each Lean call may take (default 60), for example when the project imports a large library.
 
 ### Re-check every proof with the kernel

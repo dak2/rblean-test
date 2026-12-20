@@ -5,9 +5,12 @@ require "minitest/autorun"
 require_relative "double"
 
 RbLean::Test.project = File.join(__dir__, "lean")
+RbLean::Test.scratch = 2
 
 class DoubleTest < Minitest::Test
   include RbLean::Test::Assertions
+
+  parallelize_me!
 
   def test_lean_proof
     assert_proves(<<~LEAN)
