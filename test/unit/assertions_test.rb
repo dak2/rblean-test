@@ -18,8 +18,12 @@ class AssertionsTest < Minitest::Test
       value
     end
 
-    def counterexample(_name, _source, count:)
+    attr_reader :seed
+
+    def counterexample(_name, _source, count:, random:)
       raise ArgumentError unless count == 100
+
+      @seed = random.seed
       raise found if found.is_a?(Exception)
 
       found
@@ -77,6 +81,11 @@ class AssertionsTest < Minitest::Test
       e = assert_raises(Minitest::Assertion) { assert_holds("doubles", "") { 0 } }
       assert_equal "doubles fails for inputs [0]: the block returned 2", e.message
     end
+  end
+
+  def test_assert_holds_uses_the_minitest_seed
+    with_found(nil) { assert_holds("doubles", "") { 0 } }
+    assert_equal Minitest.seed, @fake.seed
   end
 
   def test_assert_theorem
