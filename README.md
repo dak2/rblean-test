@@ -81,7 +81,7 @@ A failure shows the smallest input found, or Lean's error when it cannot check t
 doubles fails for inputs [0]: the block returned 2
 ```
 
-Pass `count:` to change the number of generated inputs (default 100).
+Pass `count:` to change the number of generated inputs (default 100). Inputs come from Minitest's seed, so `--seed` reproduces a failure.
 
 ### Compare a Lean value
 

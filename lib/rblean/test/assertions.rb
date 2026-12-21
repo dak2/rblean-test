@@ -25,7 +25,9 @@ module RbLean
       end
 
       def assert_holds(property, source, msg = nil, count: 100, &)
-        found = lean_server.counterexample(property, source, count:, &)
+        # Not Random.new: --seed would not reproduce the generated inputs.
+        random = Minitest.seed ? Random.new(Minitest.seed) : Random.new
+        found = lean_server.counterexample(property, source, count:, random:, &)
       rescue TermError, SourceError => e
         flunk message(msg, "") { "Lean could not check #{property}:\n#{lean_error_text(e, source)}" }
       else
