@@ -95,7 +95,14 @@ When Lean cannot evaluate the term, the assertion fails with Lean's error.
 
 ### Server
 
-All assertions share one Lean server, started by the first one and stopped after the tests.
+All assertions share one Lean server, started by the first one and stopped after the tests. `RbLean::Test.server` returns it, for RbLean calls without an assertion, such as [`bind`](https://github.com/dak2/rblean#call-lean-functions-from-ruby) to check chosen values:
+
+```ruby
+def test_double
+  lean_double = RbLean::Test.server.bind("double", "import Double")
+  [0, 1, 2**64].each { |n| assert_equal lean_double.(n), double(n) }
+end
+```
 
 ### Use a Lake project
 
