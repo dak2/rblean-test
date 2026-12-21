@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.0](https://github.com/dak2/rblean-test/compare/v0.2.0...v0.3.0) (2026-12-20)
+
+
+### Features
+
+* add assert_theorem ([#16](https://github.com/dak2/rblean-test/issues/16)) ([3934e64](https://github.com/dak2/rblean-test/commit/3934e649af8c914808f6f49be37fff51a71cd774))
+* add RbLean::Test.scratch for parallel tests ([#19](https://github.com/dak2/rblean-test/issues/19)) ([37af3f8](https://github.com/dak2/rblean-test/commit/37af3f85d9c31b41ae3dce93aca5db2e25ffa786))
+* show the failing Lean line in failure messages ([#17](https://github.com/dak2/rblean-test/issues/17)) ([2813019](https://github.com/dak2/rblean-test/commit/2813019f7d47c46075dc55e46c81180011a567c2))
+
 ## [0.2.0](https://github.com/dak2/rblean-test/compare/v0.1.0...v0.2.0) (2026-12-20)
 
 
