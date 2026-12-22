@@ -18,5 +18,5 @@ Gem::Specification.new do |spec|
   spec.require_paths = ["lib"]
 
   spec.add_dependency "minitest", ">= 5.25"
-  spec.add_dependency "rblean", "~> 0.9"
+  spec.add_dependency "rblean", "~> 0.11"
 end
