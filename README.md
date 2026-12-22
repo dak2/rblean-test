@@ -81,6 +81,15 @@ A failure shows the smallest input found, or Lean's error when it cannot check t
 doubles fails for inputs [0]: the block returned 2
 ```
 
+A proof argument is a precondition: the block gets only the other inputs, and inputs that fail it are skipped. Subtypes, `Except` and other types follow [RbLean's `counterexample`](https://github.com/dak2/rblean#test-ruby-code-against-a-lean-property).
+
+```ruby
+def test_half
+  source = "def halves (n : Nat) (_ : n % 2 = 0) (m : Nat) : Bool := 2 * m == n"
+  assert_holds("halves", source) { |n| n / 2 }
+end
+```
+
 Pass `count:` to change the number of generated inputs (default 100). Inputs come from Minitest's seed, so `--seed` reproduces a failure.
 
 ### Compare a Lean value

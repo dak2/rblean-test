@@ -39,6 +39,13 @@ class AssertionsIntegrationTest < Minitest::Test
     assert_match(/\ALean could not check missing:\n/, e.message)
   end
 
+  def test_holds_with_precondition
+    source = "def halves (n : Nat) (_ : n % 2 = 0) (m : Nat) : Bool := 2 * m == n"
+    assert_holds("halves", source) { |n| n / 2 }
+    e = assert_raises(Minitest::Assertion) { assert_holds("halves", source) { |n| (n / 2) + 1 } }
+    assert_equal "halves fails for inputs [0]: the block returned 1", e.message
+  end
+
   def test_lean_equal
     assert_lean_equal(6, "Nat.gcd 12 18")
     assert_lean_equal({ "x" => 1 }, "p", <<~LEAN)
