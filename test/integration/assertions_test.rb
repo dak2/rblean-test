@@ -30,22 +30,6 @@ class AssertionsIntegrationTest < Minitest::Test
     refute_proves("axiom bad : 1 = 2\ntheorem t : 1 = 2 := bad")
   end
 
-  def test_holds
-    source = "def doubles (n m : Nat) : Bool := m == 2 * n"
-    assert_holds("doubles", source) { |n| n * 2 }
-    e = assert_raises(Minitest::Assertion) { assert_holds("doubles", source) { |n| n + 2 } }
-    assert_equal "doubles fails for inputs [0]: the block returned 2", e.message
-    e = assert_raises(Minitest::Assertion) { assert_holds("missing", source) { 0 } }
-    assert_match(/\ALean could not check missing:\n/, e.message)
-  end
-
-  def test_holds_with_precondition
-    source = "def halves (n : Nat) (_ : n % 2 = 0) (m : Nat) : Bool := 2 * m == n"
-    assert_holds("halves", source) { |n| n / 2 }
-    e = assert_raises(Minitest::Assertion) { assert_holds("halves", source) { |n| (n / 2) + 1 } }
-    assert_equal "halves fails for inputs [0]: the block returned 1", e.message
-  end
-
   def test_lean_equal
     assert_lean_equal(6, "Nat.gcd 12 18")
     assert_lean_equal({ "x" => 1 }, "p", <<~LEAN)

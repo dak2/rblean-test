@@ -64,34 +64,6 @@ def test_double_even
 end
 ```
 
-### Test Ruby code against a Lean property
-
-`assert_holds` runs the block on values generated from a Lean property's argument types and asks Lean whether each result satisfies it. The property returns `Bool`, and its last argument is the block's result. This tests the Ruby code on many values; it does not prove it.
-
-```ruby
-def test_double
-  source = "def doubles (n m : Nat) : Bool := m == 2 * n"
-  assert_holds("doubles", source) { |n| n * 2 }
-end
-```
-
-A failure shows the smallest input found, or Lean's error when it cannot check the property:
-
-```
-doubles fails for inputs [0]: the block returned 2
-```
-
-A proof argument is a precondition: the block gets only the other inputs, and inputs that fail it are skipped. Subtypes, `Except` and other types follow [RbLean's `counterexample`](https://github.com/dak2/rblean#test-ruby-code-against-a-lean-property).
-
-```ruby
-def test_half
-  source = "def halves (n : Nat) (_ : n % 2 = 0) (m : Nat) : Bool := 2 * m == n"
-  assert_holds("halves", source) { |n| n / 2 }
-end
-```
-
-Pass `count:` to change the number of generated inputs (default 100). Inputs come from Minitest's seed, so `--seed` reproduces a failure.
-
 ### Compare a Lean value
 
 `assert_lean_equal` evaluates a Lean term, after an optional source, and compares its value with `assert_equal`. Values come back through `Lean.ToJson`, mapped as in [RbLean's `eval`](https://github.com/dak2/rblean#evaluate-a-lean-term).

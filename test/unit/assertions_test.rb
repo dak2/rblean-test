@@ -5,7 +5,7 @@ require_relative "../test_helper"
 class AssertionsTest < Minitest::Test
   include RbLean::Test::Assertions
 
-  FakeServer = Struct.new(:declarations, :found, :value) do
+  FakeServer = Struct.new(:declarations, :value) do
     def axioms(_name, _source)
       raise value if value.is_a?(Exception)
 
@@ -16,17 +16,6 @@ class AssertionsTest < Minitest::Test
       raise value if value.is_a?(Exception)
 
       value
-    end
-
-    attr_reader :seed
-
-    def counterexample(_name, _source, count:, random:)
-      raise ArgumentError unless count == 100
-
-      @seed = random.seed
-      raise found if found.is_a?(Exception)
-
-      found
     end
 
     def declaration_axioms(_source)
@@ -75,19 +64,6 @@ class AssertionsTest < Minitest::Test
     end
   end
 
-  def test_assert_holds
-    with_found(nil) { assert_holds("doubles", "") { 0 } }
-    with_found([[0], 2]) do
-      e = assert_raises(Minitest::Assertion) { assert_holds("doubles", "") { 0 } }
-      assert_equal "doubles fails for inputs [0]: the block returned 2", e.message
-    end
-  end
-
-  def test_assert_holds_uses_the_minitest_seed
-    with_found(nil) { assert_holds("doubles", "") { 0 } }
-    assert_equal Minitest.seed, @fake.seed
-  end
-
   def test_assert_theorem
     with_value(%w[propext]) { assert_theorem("t") }
     with_value(%w[propext sorryAx]) do
@@ -115,22 +91,10 @@ class AssertionsTest < Minitest::Test
     end
   end
 
-  def test_assert_holds_fails_when_lean_cannot_check
-    with_found(RbLean::TermError.new("no values of T can be generated")) do
-      e = assert_raises(Minitest::Assertion) { assert_holds("p", "") { 0 } }
-      assert_equal "Lean could not check p:\nno values of T can be generated", e.message
-    end
-  end
-
   private
 
   def with_value(value)
-    @fake = FakeServer.new(nil, nil, value)
-    yield
-  end
-
-  def with_found(found)
-    @fake = FakeServer.new(nil, found)
+    @fake = FakeServer.new(nil, value)
     yield
   end
 
