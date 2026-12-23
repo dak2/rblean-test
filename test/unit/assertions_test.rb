@@ -65,7 +65,8 @@ class AssertionsTest < Minitest::Test
   end
 
   def test_assert_theorem
-    with_value(%w[propext]) { assert_theorem("t") }
+    @fake = FakeServer.new({ "rblean_test_statement" => [] }, %w[propext])
+    assert_theorem("t")
     with_value(%w[propext sorryAx]) do
       e = assert_raises(Minitest::Assertion) { assert_theorem("t") }
       assert_equal "t depends on axioms beyond propext, Classical.choice, Quot.sound: sorryAx", e.message

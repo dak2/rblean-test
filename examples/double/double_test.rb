@@ -21,7 +21,7 @@ class DoubleTest < Minitest::Test
   end
 
   def test_lean_file_proof
-    assert_theorem("double_even", "import Double")
+    assert_theorem("double_even", "import Double", statement: "∀ n, double n % 2 = 0")
   end
 
   def test_ruby_matches_lean_on_chosen_values
