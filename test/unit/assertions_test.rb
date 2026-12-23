@@ -49,10 +49,10 @@ class AssertionsTest < Minitest::Test
 
   def test_lean_errors_show_the_source_line
     span = RbLean::Span.new(start: RbLean::Position.new(line: 2, column: 2), stop: RbLean::Position.new(line: 2, column: 6))
-    error = RbLean::SourceError.new([RbLean::Message.new(severity: :error, text: "unsolved goals", span:)])
-    with_axioms(error) do
+    error = RbLean::SourceError.new([RbLean::Message.new(severity: :error, text: "unsolved goals\n⊢ 1 = 2", span:)])
+    with_axioms(RbLean::SourceError.new(error.errors * 2)) do
       e = assert_raises(Minitest::Assertion) { assert_proves("theorem t : 1 = 2 := by\n  simp\n") }
-      assert_equal "Lean reported errors:\n2:2: unsolved goals\n    simp", e.message
+      assert_equal "Lean reported errors:\n2:2: simp\nunsolved goals\n⊢ 1 = 2\n\n2:2: simp\nunsolved goals\n⊢ 1 = 2", e.message
     end
   end
 
