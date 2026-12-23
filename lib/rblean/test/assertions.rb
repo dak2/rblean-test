@@ -42,9 +42,10 @@ module RbLean
 
         lines = source.lines
         error.errors.map do |m|
-          code = lines[m.line - 1]&.chomp
-          ["#{m.line}:#{m.column}: #{m.text}", *("  #{code}" if code && !code.strip.empty?)].join("\n")
-        end.join("\n")
+          code = lines[m.line - 1]&.strip
+          # Not after Lean's text: indented goals and the code line read as one block.
+          code.nil? || code.empty? ? "#{m.line}:#{m.column}: #{m.text}" : "#{m.line}:#{m.column}: #{code}\n#{m.text}"
+        end.join("\n\n")
       end
 
       def lean_proof_failure(source)

@@ -41,10 +41,10 @@ end
 
 ```
 Lean reported errors:
-1:24: Tactic `decide` proved that the proposition
+1:24: theorem t : 1 = 2 := by decide
+Tactic `decide` proved that the proposition
   1 = 2
 is false
-  theorem t : 1 = 2 := by decide
 ```
 
 ```
