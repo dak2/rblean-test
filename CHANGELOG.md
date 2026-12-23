@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.0](https://github.com/dak2/rblean-test/compare/v0.3.0...v0.4.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* assert_holds is removed. Call RbLean::Test.server.counterexample instead.
+* assert_holds is removed. Call
+
+### Features
+
+* remove assert_holds ([#24](https://github.com/dak2/rblean-test/issues/24)) ([569eb22](https://github.com/dak2/rblean-test/commit/569eb229ec1364dba9232754d1f32e77bfd58597))
+* require RbLean 0.11 for assert_holds preconditions ([#23](https://github.com/dak2/rblean-test/issues/23)) ([de60835](https://github.com/dak2/rblean-test/commit/de60835daaf8b5577c6811e8bbe19a504e4798fc))
+* seed assert_holds inputs from Minitest's seed ([#21](https://github.com/dak2/rblean-test/issues/21)) ([becc860](https://github.com/dak2/rblean-test/commit/becc860714c18ad1fac9abc2307fb5b3362f4951))
+* show the source line before Lean's error text ([#25](https://github.com/dak2/rblean-test/issues/25)) ([36ffc4a](https://github.com/dak2/rblean-test/commit/36ffc4a5472372a79e464ddb85f7ec68c7e0f697))
+
 ## [0.3.0](https://github.com/dak2/rblean-test/compare/v0.2.0...v0.3.0) (2026-12-20)
 
 
