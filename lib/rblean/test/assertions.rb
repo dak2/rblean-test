@@ -24,17 +24,6 @@ module RbLean
         assert extra.empty?, message(msg, "") { "#{name} depends on axioms beyond #{STANDARD_AXIOMS.join(", ")}: #{extra.join(", ")}" }
       end
 
-      def assert_holds(property, source, msg = nil, count: 100, &)
-        # Not Random.new: --seed would not reproduce the generated inputs.
-        random = Minitest.seed ? Random.new(Minitest.seed) : Random.new
-        found = lean_server.counterexample(property, source, count:, random:, &)
-      rescue TermError, SourceError => e
-        flunk message(msg, "") { "Lean could not check #{property}:\n#{lean_error_text(e, source)}" }
-      else
-        inputs, result = found
-        assert found.nil?, message(msg, "") { "#{property} fails for inputs #{mu_pp(inputs)}: the block returned #{mu_pp(result)}" }
-      end
-
       def assert_lean_equal(expected, term, source = "", msg = nil)
         actual = lean_server.eval(term, source)
       rescue TermError, SourceError => e

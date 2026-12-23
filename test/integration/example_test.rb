@@ -20,6 +20,6 @@ class ExampleIntegrationTest < Minitest::Test
 
     out, status = Open3.capture2e(RbConfig.ruby, "-I", File.expand_path("../../lib", __dir__), "double_test.rb", chdir: DIR)
     assert status.success?, out
-    assert_includes out, "5 runs, 7 assertions, 0 failures, 0 errors"
+    assert_includes out, "4 runs, 6 assertions, 0 failures, 0 errors"
   end
 end
