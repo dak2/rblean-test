@@ -50,4 +50,22 @@ class AssertionsIntegrationTest < Minitest::Test
     e = assert_raises(Minitest::Assertion) { assert_theorem("missing", source) }
     assert_match(/\ALean could not find missing:\n/, e.message)
   end
+
+  def test_theorem_rejects_what_is_not_a_theorem
+    e = assert_raises(Minitest::Assertion) { assert_theorem("Nat.add") }
+    assert_match(/\ANat.add is not a theorem:\n/, e.message)
+    e = assert_raises(Minitest::Assertion) { assert_theorem("t", "theorem t : 1 = 1 := rfl\ntheorem u : 1 = 2 := by decide") }
+    assert_match(/\ALean reported errors:\n2:24: theorem u/, e.message)
+  end
+
+  def test_theorem_statement
+    source = "namespace A\ntheorem t {n : Nat} : n + 0 = n := rfl"
+    assert_theorem("t", source, statement: "∀ n : Nat, n + 0 = n -- comment")
+    assert_theorem("congrArg")
+    e = assert_raises(Minitest::Assertion) { assert_theorem("t", source, statement: "∀ n : Nat, n + 1 = n") }
+    assert_match(/\At does not prove ∀ n : Nat, n \+ 1 = n:\nType mismatch/, e.message)
+    e = assert_raises(Minitest::Assertion) { assert_theorem("t", source, statement: "∀ n, typo n = 0") }
+    assert_match(/Unknown identifier `typo`/, e.message)
+    assert_raises(Minitest::Assertion) { assert_theorem("t", source, statement: "sorry") }
+  end
 end

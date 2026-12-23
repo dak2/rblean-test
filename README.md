@@ -54,15 +54,17 @@ t: sorryAx
 
 ### Check a proof in a Lean file
 
-Keep proofs in the Lake project's `.lean` files and check them by name. `assert_theorem` passes when the declaration depends only on the three standard axioms.
+Keep proofs in the Lake project's `.lean` files and check them by name. `assert_theorem` passes when the theorem proves `statement` and depends only on the three standard axioms.
 
 ```ruby
 RbLean::Test.project = "lean"
 
 def test_double_even
-  assert_theorem("double_even", "import Double")
+  assert_theorem("double_even", "import Double", statement: "∀ n, double n % 2 = 0")
 end
 ```
+
+Without `statement`, a theorem changed to prove something weaker still passes.
 
 ### Compare a Lean value
 
