@@ -6,7 +6,6 @@
 ### ⚠ BREAKING CHANGES
 
 * assert_holds is removed. Call RbLean::Test.server.counterexample instead.
-* assert_holds is removed. Call
 
 ### Features
 
