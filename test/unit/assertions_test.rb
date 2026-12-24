@@ -56,14 +56,6 @@ class AssertionsTest < Minitest::Test
     end
   end
 
-  def test_refute_proves
-    with_axioms("u" => ["sorryAx"]) { refute_proves("x") }
-    with_axioms("t" => []) do
-      e = assert_raises(Minitest::Assertion) { refute_proves("x") }
-      assert_equal "Expected Lean not to prove:\nx", e.message
-    end
-  end
-
   def test_assert_theorem
     @fake = FakeServer.new({ "rblean_test_statement" => [] }, %w[propext])
     assert_theorem("t")

@@ -13,10 +13,6 @@ module RbLean
         assert failure.nil?, message(msg, "") { failure }
       end
 
-      def refute_proves(source, msg = nil)
-        refute lean_proof_failure(source).nil?, message(msg, "") { "Expected Lean not to prove:\n#{source}" }
-      end
-
       def assert_theorem(name, source = "", msg = nil, statement: nil)
         failure = lean_theorem_failure(name, source, statement)
         assert failure.nil?, message(msg, "") { failure }
