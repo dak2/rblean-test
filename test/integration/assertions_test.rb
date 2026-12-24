@@ -15,6 +15,18 @@ class AssertionsIntegrationTest < Minitest::Test
     assert_proves("example (p : Prop) : p ∨ ¬p := Classical.em p")
   end
 
+  def test_rejects_a_source_without_a_proof
+    ["", "-- todo", "def x := 1", "#eval 1", "example : Nat := 1"].each do |source|
+      e = assert_raises(Minitest::Assertion, source) { assert_proves(source) }
+      assert_match(/\ALean found nothing to prove/, e.message)
+    end
+  end
+
+  def test_rejects_an_example_by_native_decide
+    e = assert_raises(Minitest::Assertion) { assert_proves("example : 10 < 20 := by native_decide") }
+    assert_match(/^example: .*native_decide/, e.message)
+  end
+
   def test_reports_lean_errors
     e = assert_raises(Minitest::Assertion) { assert_proves("theorem t : 1 = 2 := by decide") }
     assert_match(/\ALean reported errors:\n1:24: theorem t : 1 = 2 := by decide\nTactic `decide` proved/, e.message)

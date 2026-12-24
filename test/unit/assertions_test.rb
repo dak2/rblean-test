@@ -5,7 +5,7 @@ require_relative "../test_helper"
 class AssertionsTest < Minitest::Test
   include RbLean::Test::Assertions
 
-  FakeServer = Struct.new(:declarations, :value) do
+  FakeServer = Struct.new(:listed, :value) do
     def axioms(_name, _source)
       raise value if value.is_a?(Exception)
 
@@ -18,10 +18,14 @@ class AssertionsTest < Minitest::Test
       value
     end
 
-    def declaration_axioms(_source)
-      raise declarations if declarations.is_a?(Exception)
+    def declarations(_source)
+      declaration_axioms(nil).map { |name, axioms| RbLean::Declaration.new(name:, axioms:, proof: name != "definition") }
+    end
 
-      declarations
+    def declaration_axioms(_source)
+      raise listed if listed.is_a?(Exception)
+
+      listed
     end
   end
 
@@ -36,6 +40,16 @@ class AssertionsTest < Minitest::Test
       e = assert_raises(Minitest::Assertion) { assert_proves("") }
       assert_equal "Proofs depend on axioms beyond propext, Classical.choice, Quot.sound:\nu: sorryAx", e.message
     end
+  end
+
+  def test_assert_proves_fails_without_a_proof
+    [{}, { "definition" => [] }].each do |axioms|
+      with_axioms(axioms) do
+        e = assert_raises(Minitest::Assertion) { assert_proves("") }
+        assert_match(/\ALean found nothing to prove/, e.message)
+      end
+    end
+    with_axioms("definition" => [], "t" => []) { assert_proves("") }
   end
 
   def test_assert_proves_fails_on_errors

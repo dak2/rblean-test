@@ -37,7 +37,7 @@ class DoubleTest < Minitest::Test
 end
 ```
 
-`assert_proves` passes when Lean reports no error and every declaration depends only on `propext`, `Classical.choice` and `Quot.sound`. To check that a statement is false, prove its negation. `sorry` or an axiom of your own fails it:
+`assert_proves` passes when Lean reports no error, the source proves at least one proposition, and every declaration depends only on `propext`, `Classical.choice` and `Quot.sound`. To check that a statement is false, prove its negation. `sorry` or an axiom of your own fails it:
 
 ```
 Lean reported errors:
