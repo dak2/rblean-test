@@ -31,13 +31,13 @@ class DoubleTest < Minitest::Test
     LEAN
   end
 
-  def test_sorry_is_not_a_proof
-    refute_proves("theorem t : 1 = 2 := sorry")
+  def test_one_is_not_two
+    assert_proves("theorem one_ne_two : ¬ (1 = 2) := by decide")
   end
 end
 ```
 
-`assert_proves` passes when Lean reports no error and every declaration depends only on `propext`, `Classical.choice` and `Quot.sound`. `sorry` or an axiom of your own fails it:
+`assert_proves` passes when Lean reports no error and every declaration depends only on `propext`, `Classical.choice` and `Quot.sound`. To check that a statement is false, prove its negation. `sorry` or an axiom of your own fails it:
 
 ```
 Lean reported errors:

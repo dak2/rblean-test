@@ -21,12 +21,15 @@ class AssertionsIntegrationTest < Minitest::Test
   end
 
   def test_rejects_sorry
-    refute_proves("theorem t : 1 = 2 := sorry")
-    refute_proves("example : 1 = 2 := sorry")
+    ["theorem t : 1 = 2 := sorry", "example : 1 = 2 := sorry"].each do |source|
+      e = assert_raises(Minitest::Assertion) { assert_proves(source) }
+      assert_match(/\AProofs depend on axioms beyond .*: sorryAx\z/m, e.message)
+    end
   end
 
   def test_rejects_own_axioms
-    refute_proves("axiom bad : 1 = 2\ntheorem t : 1 = 2 := bad")
+    e = assert_raises(Minitest::Assertion) { assert_proves("axiom bad : 1 = 2\ntheorem t : 1 = 2 := bad") }
+    assert_match(/^t: bad$/, e.message)
   end
 
   def test_lean_equal
