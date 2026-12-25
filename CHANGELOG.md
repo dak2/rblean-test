@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.5.0](https://github.com/dak2/rblean-test/compare/v0.4.0...v0.5.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* assert_proves fails on a source without a theorem or an example of a proposition.
+* refute_proves is removed. Prove the negation with assert_proves instead, such as `theorem t : ¬ (1 = 2) := by decide`.
+
+### Features
+
+* check what a theorem states in assert_theorem ([#27](https://github.com/dak2/rblean-test/issues/27)) ([24440fe](https://github.com/dak2/rblean-test/commit/24440fe7f835ef0535a531efe14919c8d31d5da3))
+* fail assert_proves when the source proves nothing ([#30](https://github.com/dak2/rblean-test/issues/30)) ([21d878f](https://github.com/dak2/rblean-test/commit/21d878fed48359b0c9c2917345da9258c8ce2a32))
+* remove refute_proves ([#29](https://github.com/dak2/rblean-test/issues/29)) ([669d0d5](https://github.com/dak2/rblean-test/commit/669d0d59c28f3bf62abf24de5203685bd8d5141e))
+
 ## [0.4.0](https://github.com/dak2/rblean-test/compare/v0.3.0...v0.4.0) (2026-12-23)
 
 
