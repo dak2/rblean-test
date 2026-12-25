@@ -67,15 +67,17 @@ module RbLean
       end
 
       def lean_proof_failure(source)
-        axioms = lean_server.declaration_axioms(source)
+        declarations = lean_server.declarations(source)
       rescue SourceError => e
         "Lean reported errors:\n#{lean_error_text(e, source)}"
       else
-        extra = axioms.filter_map do |name, list|
-          rest = list - STANDARD_AXIOMS
-          "#{name}: #{rest.join(", ")}" unless rest.empty?
+        extra = declarations.filter_map do |d|
+          rest = d.axioms - STANDARD_AXIOMS
+          "#{d.name}: #{rest.join(", ")}" unless rest.empty?
         end
-        "Proofs depend on axioms beyond #{STANDARD_AXIOMS.join(", ")}:\n#{extra.join("\n")}" unless extra.empty?
+        return "Proofs depend on axioms beyond #{STANDARD_AXIOMS.join(", ")}:\n#{extra.uniq.join("\n")}" unless extra.empty?
+
+        "Lean found nothing to prove: the source has no theorem or example of a proposition." if declarations.none?(&:proof?)
       end
     end
   end
