@@ -9,7 +9,7 @@ module RbLean
       private_constant :STATEMENT_CHECK
 
       def assert_proves(source, msg = nil)
-        failure = lean_proof_failure(source)
+        failure = source.is_a?(Theorem) ? ruby_theorem_failure(source) : lean_proof_failure(source)
         assert failure.nil?, message(msg, "") { failure }
       end
 
@@ -64,6 +64,13 @@ module RbLean
         "#{name} #{problem}:\n#{e.errors.map(&:text).join("\n\n")}"
       else
         "The statement of #{name} uses sorry or an axiom: #{statement}" unless (axioms - STANDARD_AXIOMS).empty?
+      end
+
+      # Not Theorem#prove!: it runs on a server of its own, without this one's project and timeout.
+      def ruby_theorem_failure(theorem)
+        failure = lean_proof_failure("#{theorem.source}\n#{theorem.to_lean}")
+        # Not the error alone: the Lean it points into is generated, so the test does not show it.
+        "#{failure}\n\n#{theorem.to_lean}" if failure
       end
 
       def lean_proof_failure(source)

@@ -15,6 +15,22 @@ class AssertionsIntegrationTest < Minitest::Test
     assert_proves("example (p : Prop) : p ∨ ¬p := Classical.em p")
   end
 
+  def test_proves_a_theorem_written_in_ruby
+    sub_add = RbLean.theorem(:sub_add) { |n: Nat, m: Nat| n - m + m == n }
+    assert_proves(sub_add.where { m <= n })
+    e = assert_raises(Minitest::Assertion) { assert_proves(sub_add) }
+    assert_match(/\ALean reported errors:\n4:2: grind\n`grind` has failed.*\n\ntheorem sub_add \(n : Nat\) \(m : Nat\) :\n/m, e.message)
+    e = assert_raises(Minitest::Assertion) { assert_proves(sub_add.by("sorry")) }
+    assert_match(/^sub_add: sorryAx$/, e.message)
+  end
+
+  def test_proves_a_ruby_theorem_about_a_lean_definition
+    source = "def double (n : Nat) : Nat := 2 * n"
+    assert_proves(RbLean.theorem(:double_add, source) { |n: Nat| double(n) == n + n })
+    e = assert_raises(Minitest::Assertion) { assert_proves(RbLean.theorem(:t, source) { |n: Nat| duble(n) == n + n }) }
+    assert_match(/`duble` is unknown/, e.message)
+  end
+
   def test_rejects_a_source_without_a_proof
     ["", "-- todo", "def x := 1", "#eval 1", "example : Nat := 1"].each do |source|
       e = assert_raises(Minitest::Assertion, source) { assert_proves(source) }

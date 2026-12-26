@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "rblean"
+require "rblean/theorem"
 require "minitest"
 require_relative "test/version"
 require_relative "test/assertions"
