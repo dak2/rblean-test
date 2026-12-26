@@ -66,11 +66,22 @@ module RbLean
         "The statement of #{name} uses sorry or an axiom: #{statement}" unless (axioms - STANDARD_AXIOMS).empty?
       end
 
-      # Not Theorem#prove!: it runs on a server of its own, without this one's project and timeout.
+      # Not Theorem#prove!: it does not show Lean's errors with their lines.
       def ruby_theorem_failure(theorem)
         failure = lean_proof_failure("#{theorem.source}\n#{theorem.to_lean}")
         # Not the error alone: the Lean it points into is generated, so the test does not show it.
-        "#{failure}\n\n#{theorem.to_lean}" if failure
+        [failure, theorem.to_lean.chomp, counterexample_text(theorem)].compact.join("\n\n") if failure
+      end
+
+      def counterexample_text(theorem)
+        # Not a random seed: the same failure must read the same on every run.
+        values = theorem.counterexample(server: lean_server, random: Random.new(0))
+        return unless values
+
+        values.empty? ? "The theorem is false." : "The theorem is false for #{values.map { |name, value| "#{name} = #{value.inspect}" }.join(", ")}."
+      rescue Error
+        # Not raised: Lean cannot test every theorem, and the proof's own failure matters more.
+        nil
       end
 
       def lean_proof_failure(source)

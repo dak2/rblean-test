@@ -49,7 +49,7 @@ class AssertionsTest < Minitest::Test
     assert_equal "def x := 1\n#{theorem.to_lean}", @fake.source
     with_axioms("t" => ["sorryAx"]) do
       e = assert_raises(Minitest::Assertion) { assert_proves(theorem) }
-      assert_equal "Proofs depend on axioms beyond propext, Classical.choice, Quot.sound:\nt: sorryAx\n\n#{theorem.to_lean}", e.message
+      assert_equal "Proofs depend on axioms beyond propext, Classical.choice, Quot.sound:\nt: sorryAx\n\n#{theorem.to_lean.chomp}", e.message
     end
   end
 
@@ -118,6 +118,8 @@ class AssertionsTest < Minitest::Test
 
   # Not Test.server: unit tests run without Lean.
   def lean_server = @fake
+
+  def counterexample_text(_theorem) = nil
 
   def with_axioms(axioms)
     @fake = FakeServer.new(axioms)

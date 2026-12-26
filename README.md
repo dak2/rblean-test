@@ -62,7 +62,17 @@ def test_sub_add
 end
 ```
 
-A failure ends with the generated Lean. The proof is `grind`; give other tactics with `by`. To use your own Lean definitions, pass their source, or an `import`, after the name.
+A failure shows the generated Lean and, when Lean finds one, values that make the theorem false. Without `.where { m <= n }`:
+
+```
+theorem sub_add (n : Nat) (m : Nat) :
+    n - m + m = n := by
+  grind
+
+The theorem is false for n = 0, m = 1.
+```
+
+These values only explain a failure: a test passes by a proof alone. The proof is `grind`; give other tactics with `by`. To use your own Lean definitions, pass their source, or an `import`, after the name.
 
 ### Check a proof in a Lean file
 
