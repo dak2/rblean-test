@@ -5,7 +5,7 @@ require_relative "../test_helper"
 class AssertionsTest < Minitest::Test
   include RbLean::Test::Assertions
 
-  FakeServer = Struct.new(:listed, :value) do
+  FakeServer = Struct.new(:listed, :value, :source) do
     def axioms(_name, _source)
       raise value if value.is_a?(Exception)
 
@@ -18,7 +18,8 @@ class AssertionsTest < Minitest::Test
       value
     end
 
-    def declarations(_source)
+    def declarations(source)
+      self.source = source
       declaration_axioms(nil).map { |name, axioms| RbLean::Declaration.new(name:, axioms:, proof: name != "definition") }
     end
 
@@ -39,6 +40,16 @@ class AssertionsTest < Minitest::Test
     with_axioms("t" => [], "u" => ["sorryAx"]) do
       e = assert_raises(Minitest::Assertion) { assert_proves("") }
       assert_equal "Proofs depend on axioms beyond propext, Classical.choice, Quot.sound:\nu: sorryAx", e.message
+    end
+  end
+
+  def test_assert_proves_shows_the_lean_of_a_ruby_theorem
+    theorem = RbLean.theorem(:t, "def x := 1") { |n: Nat| n + n == 2 * n }
+    with_axioms("t" => []) { assert_proves(theorem) }
+    assert_equal "def x := 1\n#{theorem.to_lean}", @fake.source
+    with_axioms("t" => ["sorryAx"]) do
+      e = assert_raises(Minitest::Assertion) { assert_proves(theorem) }
+      assert_equal "Proofs depend on axioms beyond propext, Classical.choice, Quot.sound:\nt: sorryAx\n\n#{theorem.to_lean}", e.message
     end
   end
 

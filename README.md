@@ -52,6 +52,18 @@ Proofs depend on axioms beyond propext, Classical.choice, Quot.sound:
 t: sorryAx
 ```
 
+### Write the theorem in Ruby
+
+`assert_proves` also takes an [`RbLean.theorem`](https://github.com/dak2/rblean#prove-a-theorem-written-in-ruby), whose block is translated to Lean, not run. Read this one as "for all natural numbers `n` and `m` with `m <= n`, `n - m + m == n`":
+
+```ruby
+def test_sub_add
+  assert_proves(RbLean.theorem(:sub_add) { |n: Nat, m: Nat| n - m + m == n }.where { m <= n })
+end
+```
+
+A failure ends with the generated Lean. The proof is `grind`; give other tactics with `by`. To use your own Lean definitions, pass their source, or an `import`, after the name.
+
 ### Check a proof in a Lean file
 
 Keep proofs in the Lake project's `.lean` files and check them by name. `assert_theorem` passes when the theorem proves `statement` and depends only on the three standard axioms.
