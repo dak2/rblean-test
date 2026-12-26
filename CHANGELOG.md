@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/dak2/rblean-test/compare/v0.5.0...v0.6.0) (2026-12-26)
+
+
+### Features
+
+* prove theorems written in Ruby with assert_proves ([#31](https://github.com/dak2/rblean-test/issues/31)) ([b394128](https://github.com/dak2/rblean-test/commit/b39412853c850fb1a7d57052f77f51bde37777dd))
+
 ## [0.5.0](https://github.com/dak2/rblean-test/compare/v0.4.0...v0.5.0) (2026-12-25)
 
 
