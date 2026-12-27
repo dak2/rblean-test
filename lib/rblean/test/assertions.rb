@@ -68,7 +68,8 @@ module RbLean
 
       # Not Theorem#prove!: it runs on a server of its own, without this one's project and timeout.
       def ruby_theorem_failure(theorem)
-        failure = lean_proof_failure("#{theorem.source}\n#{theorem.to_lean}")
+        # Not autoImplicit: Lean would take a misspelled name, or a Ruby constant, for a variable that stands for anything.
+        failure = lean_proof_failure("#{theorem.source}\nset_option autoImplicit false\n#{theorem.to_lean}")
         # Not the error alone: the Lean it points into is generated, so the test does not show it.
         "#{failure}\n\n#{theorem.to_lean}" if failure
       end

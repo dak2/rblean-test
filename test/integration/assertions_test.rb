@@ -19,7 +19,7 @@ class AssertionsIntegrationTest < Minitest::Test
     sub_add = RbLean.theorem(:sub_add) { |n: Nat, m: Nat| n - m + m == n }
     assert_proves(sub_add.where { m <= n })
     e = assert_raises(Minitest::Assertion) { assert_proves(sub_add) }
-    assert_match(/\ALean reported errors:\n4:2: grind\n`grind` has failed.*\n\ntheorem sub_add \(n : Nat\) \(m : Nat\) :\n/m, e.message)
+    assert_match(/\ALean reported errors:\n5:2: grind\n`grind` has failed.*\n\ntheorem sub_add \(n : Nat\) \(m : Nat\) :\n/m, e.message)
     e = assert_raises(Minitest::Assertion) { assert_proves(sub_add.by("sorry")) }
     assert_match(/^sub_add: sorryAx$/, e.message)
   end
@@ -28,7 +28,12 @@ class AssertionsIntegrationTest < Minitest::Test
     source = "def double (n : Nat) : Nat := 2 * n"
     assert_proves(RbLean.theorem(:double_add, source) { |n: Nat| double(n) == n + n })
     e = assert_raises(Minitest::Assertion) { assert_proves(RbLean.theorem(:t, source) { |n: Nat| duble(n) == n + n }) }
-    assert_match(/`duble` is unknown/, e.message)
+    assert_match(/Unknown identifier `duble`/, e.message)
+  end
+
+  def test_rejects_an_unknown_name_in_a_ruby_theorem
+    e = assert_raises(Minitest::Assertion) { assert_proves(RbLean.theorem(:t) { |xs: List[Integer]| xs.reverse.reverse == xs }) }
+    assert_match(/Unknown identifier `Integer`/, e.message)
   end
 
   def test_rejects_a_source_without_a_proof
