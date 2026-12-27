@@ -46,7 +46,7 @@ class AssertionsTest < Minitest::Test
   def test_assert_proves_shows_the_lean_of_a_ruby_theorem
     theorem = RbLean.theorem(:t, "def x := 1") { |n: Nat| n + n == 2 * n }
     with_axioms("t" => []) { assert_proves(theorem) }
-    assert_equal "def x := 1\n#{theorem.to_lean}", @fake.source
+    assert_equal "def x := 1\nset_option autoImplicit false\n#{theorem.to_lean}", @fake.source
     with_axioms("t" => ["sorryAx"]) do
       e = assert_raises(Minitest::Assertion) { assert_proves(theorem) }
       assert_equal "Proofs depend on axioms beyond propext, Classical.choice, Quot.sound:\nt: sorryAx\n\n#{theorem.to_lean}", e.message
