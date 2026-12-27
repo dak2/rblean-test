@@ -64,6 +64,14 @@ end
 
 A failure ends with the generated Lean. The proof is `grind`; give other tactics with `by`. To use your own Lean definitions, pass their source, or an `import`, after the name.
 
+The block looks like Ruby but means what Lean means, so some arithmetic differs:
+
+| Expression | Ruby | Lean |
+| --- | --- | --- |
+| `3 - 5` on `Nat` | `-2` | `0`; use `Int` for values that may be negative |
+| `x / 0`, `x % 0` | `ZeroDivisionError` | `0`, `x` |
+| `-7 / -2`, `-7 % -2` on `Int` | `3`, `-1` | `4`, `1`: the remainder is never negative |
+
 ### Check a proof in a Lean file
 
 Keep proofs in the Lake project's `.lean` files and check them by name. `assert_theorem` passes when the theorem proves `statement` and depends only on the three standard axioms.
