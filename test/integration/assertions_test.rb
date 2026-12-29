@@ -85,7 +85,7 @@ class AssertionsIntegrationTest < Minitest::Test
     e = assert_raises(Minitest::Assertion) { assert_theorem("u", source) }
     assert_equal "u depends on axioms beyond propext, Classical.choice, Quot.sound: sorryAx", e.message
     e = assert_raises(Minitest::Assertion) { assert_theorem("missing", source) }
-    assert_match(/\ALean could not find missing:\n/, e.message)
+    assert_equal "Lean could not find missing:\nUnknown identifier `missing`", e.message
   end
 
   def test_theorem_rejects_what_is_not_a_theorem
@@ -93,6 +93,13 @@ class AssertionsIntegrationTest < Minitest::Test
     assert_match(/\ANat.add is not a theorem:\n/, e.message)
     e = assert_raises(Minitest::Assertion) { assert_theorem("t", "theorem t : 1 = 1 := rfl\ntheorem u : 1 = 2 := by decide") }
     assert_match(/\ALean reported errors:\n2:24: theorem u/, e.message)
+  end
+
+  def test_theorem_shows_errors_in_the_source
+    { "import Missing" => "unknown module prefix 'Missing'", "theorem t : 1 = 1 := rfl\n/- open" => "unterminated comment" }.each do |source, error|
+      e = assert_raises(Minitest::Assertion) { assert_theorem("t", source) }
+      assert_match(/\ALean reported errors:\n.*#{error}/m, e.message)
+    end
   end
 
   def test_theorem_statement

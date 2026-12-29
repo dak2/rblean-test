@@ -6,12 +6,6 @@ class AssertionsTest < Minitest::Test
   include RbLean::Test::Assertions
 
   FakeServer = Struct.new(:listed, :value, :source) do
-    def axioms(_name, _source)
-      raise value if value.is_a?(Exception)
-
-      value
-    end
-
     def eval(_term, _source)
       raise value if value.is_a?(Exception)
 
@@ -82,15 +76,14 @@ class AssertionsTest < Minitest::Test
   end
 
   def test_assert_theorem
-    @fake = FakeServer.new({ "rblean_test_statement" => [] }, %w[propext])
-    assert_theorem("t")
-    with_value(%w[propext sorryAx]) do
+    with_axioms("rblean_test_theorem" => %w[propext]) { assert_theorem("t") }
+    with_axioms("rblean_test_theorem" => %w[propext sorryAx]) do
       e = assert_raises(Minitest::Assertion) { assert_theorem("t") }
       assert_equal "t depends on axioms beyond propext, Classical.choice, Quot.sound: sorryAx", e.message
     end
-    with_value(RbLean::TermError.new("unknown constant 'u'")) do
-      e = assert_raises(Minitest::Assertion) { assert_theorem("u") }
-      assert_equal "Lean could not find u:\nunknown constant 'u'", e.message
+    with_axioms("rblean_test_theorem" => [], "rblean_test_statement" => ["sorryAx"]) do
+      e = assert_raises(Minitest::Assertion) { assert_theorem("t", statement: "sorry") }
+      assert_equal "The statement of t uses sorry or an axiom: sorry", e.message
     end
   end
 
