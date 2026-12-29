@@ -20,16 +20,32 @@ module RbLean
       end
 
       def assert_lean_equal(expected, term, source = "", msg = nil)
-        actual = lean_server.eval(term, source)
-      rescue TermError, SourceError => e
-        flunk message(msg, "") { "Lean could not evaluate #{term}:\n#{lean_error_text(e, source)}" }
-      else
-        assert_equal expected, actual, msg
+        assert_equal expected, lean_value(term, source, msg) { lean_server.eval(term, source) }, msg
+      end
+
+      def assert_matches_lean(name, inputs, source = "", msg = nil)
+        inputs = inputs.to_a
+        flunk message(msg, "") { "No values to compare #{name} on" } if inputs.empty?
+        lean = lean_value(name, source, msg) { lean_server.bind(name, source) }
+        inputs.each do |input|
+          args = input.is_a?(Array) ? input : [input]
+          call = "#{name}(#{args.map { mu_pp(it) }.join(", ")})"
+          expected = lean_value(call, source, msg) { lean.(*args) }
+          actual = yield(*args)
+          # Not assert_equal: it rejects nil, the value of Lean's none.
+          assert expected == actual, message(msg, "") { "Ruby differs from Lean on #{call}:\n#{diff(expected, actual)}" }
+        end
       end
 
       private
 
       def lean_server = Test.server
+
+      def lean_value(term, source, msg)
+        yield
+      rescue TermError, SourceError => e
+        flunk message(msg, "") { "Lean could not evaluate #{term}:\n#{lean_error_text(e, source)}" }
+      end
 
       # Not Lean's line number alone: a heredoc in a test has no visible line numbers.
       def lean_error_text(error, source)

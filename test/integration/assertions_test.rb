@@ -112,4 +112,26 @@ class AssertionsIntegrationTest < Minitest::Test
     assert_match(/Unknown identifier `typo`/, e.message)
     assert_raises(Minitest::Assertion) { assert_theorem("t", source, statement: "sorry") }
   end
+
+  def test_matches_lean
+    source = "def double (n : Nat) := n + n"
+    assert_matches_lean("double", [0, 1, 2**64], source) { |n| 2 * n }
+    assert_matches_lean("Nat.gcd", [[12, 18], [0, 5]]) { |n, m| n.gcd(m) }
+    e = assert_raises(Minitest::Assertion) { assert_matches_lean("Nat.sub", [[2, 1], [1, 2]]) { |n, m| n - m } }
+    assert_equal "Ruby differs from Lean on Nat.sub(1, 2):\nExpected: 0\n  Actual: -1", e.message
+    e = assert_raises(Minitest::Assertion) { assert_matches_lean("double", []) { it } }
+    assert_equal "No values to compare double on", e.message
+  end
+
+  def test_matches_lean_on_lists_and_none
+    source = "def first (xs : List Nat) : Option Nat := xs.head?"
+    assert_matches_lean("first", [[[1, 2]], [[]]], source, &:first)
+  end
+
+  def test_matches_lean_fails_when_lean_cannot_evaluate
+    e = assert_raises(Minitest::Assertion) { assert_matches_lean("missing", [1]) { it } }
+    assert_match(/\ALean could not evaluate missing:\n/, e.message)
+    e = assert_raises(Minitest::Assertion) { assert_matches_lean("Nat.succ", [-1]) { it } }
+    assert_match(/\ALean could not evaluate Nat.succ\(-1\):\n/, e.message)
+  end
 end

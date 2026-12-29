@@ -88,16 +88,21 @@ assert_lean_equal(6, "Nat.gcd 12 18")
 
 When Lean cannot evaluate the term, the assertion fails with Lean's error.
 
-### Server
+### Compare a Ruby method with a Lean function
 
-All assertions share one Lean server, started by the first one and stopped after the tests. `RbLean::Test.server` returns it, for RbLean calls without an assertion, such as [`bind`](https://github.com/dak2/rblean#call-lean-functions-from-ruby) to check chosen values:
+`assert_matches_lean` calls a Lean function on the values you list and fails on the first one where the block returns something else.
 
 ```ruby
 def test_double
-  lean_double = RbLean::Test.server.bind("double", "import Double")
-  [0, 1, 2**64].each { |n| assert_equal lean_double.(n), double(n) }
+  assert_matches_lean("double", [0, 1, 2**64], "import Double") { |n| double(n) }
 end
 ```
+
+An array holds the arguments of one call, so wrap an argument that is itself an array: `[[12, 18]]` calls a function with two numbers, `[[[12, 18]]]` with one list. Only the listed values are checked; the Ruby method itself is not proved.
+
+### Server
+
+All assertions share one Lean server, started by the first one and stopped after the tests. `RbLean::Test.server` returns it, for RbLean calls without an assertion, such as [`bind`](https://github.com/dak2/rblean#call-lean-functions-from-ruby).
 
 ### Use a Lake project
 
