@@ -101,7 +101,20 @@ end
 
 ### Use a Lake project
 
-Set `RbLean::Test.project` before the first assertion to import the project's modules. Run `lake build` there first.
+Create one in your repository's `lean` directory:
+
+```sh
+mkdir lean && cd lean
+lake init double lib
+```
+
+Write definitions and proofs in `lean/Double.lean`, then build them. `--wfail` fails on warnings, so `sorry` does not pass:
+
+```sh
+lake build --wfail
+```
+
+Set `RbLean::Test.project` before the first assertion to import the project's modules. Build again after changing a `.lean` file.
 
 ```ruby
 RbLean::Test.project = "lean"
@@ -120,6 +133,37 @@ Assertions use Lean's language server. For the final word, `RbLean::Test::RakeTa
 require "rblean/test/rake_task"
 
 RbLean::Test::RakeTask.new(project: "lean")  # paranoid: true for lake check --paranoid
+```
+
+### Run in GitHub Actions
+
+This assumes a `test` task and `lean:check` in the Rakefile. elan installs the Lean version in `lean/lean-toolchain`.
+
+```yaml
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+      - name: Install Lean
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain stable
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Install bubblewrap (for lean:check)
+        run: |
+          sudo apt-get update && sudo apt-get install -y bubblewrap
+          # Ubuntu 24.04 blocks the sandbox by default.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: lake build --wfail
+        working-directory: lean
+      - run: bundle exec rake test
+      - run: bundle exec rake lean:check
 ```
 
 ## Example
