@@ -5,8 +5,9 @@ module RbLean
     module Assertions
       # Not any axiom: sorryAx or a user's own axiom leaves the proof incomplete.
       STANDARD_AXIOMS = %w[propext Classical.choice Quot.sound].freeze
+      THEOREM_CHECK = "rblean_test_theorem"
       STATEMENT_CHECK = "rblean_test_statement"
-      private_constant :STATEMENT_CHECK
+      private_constant :THEOREM_CHECK, :STATEMENT_CHECK
 
       def assert_proves(source, msg = nil)
         failure = source.is_a?(Theorem) ? ruby_theorem_failure(source) : lean_proof_failure(source)
@@ -42,29 +43,40 @@ module RbLean
         end.join("\n\n")
       end
 
+      # Not Server#axioms: Lean reloads the imports when the kind of call changes, and a broken import reads as a missing theorem.
       def lean_theorem_failure(name, source, statement)
-        extra = lean_server.axioms(name, source) - STANDARD_AXIOMS
+        checks = ["#check @#{name}", theorem_check(THEOREM_CHECK, name, "type_of% @#{name}")]
+        # Not a comparison of texts: Lean accepts the same statement written another way.
+        checks << theorem_check(STATEMENT_CHECK, name, statement) if statement
+        axioms = lean_server.declaration_axioms([source, *checks].join("\n"))
+        extra = axioms.fetch(THEOREM_CHECK) - STANDARD_AXIOMS
         return "#{name} depends on axioms beyond #{STANDARD_AXIOMS.join(", ")}: #{extra.join(", ")}" unless extra.empty?
 
-        lean_statement_failure(name, source, statement)
-      rescue TermError, SourceError => e
-        "Lean could not find #{name}:\n#{e.message}"
-      end
-
-      # Not a comparison of texts: Lean accepts the same statement written another way.
-      def lean_statement_failure(name, source, statement)
-        # Not autoImplicit: Lean would bind a misspelled name instead of reporting it.
-        check = "set_option autoImplicit false in theorem _root_.#{STATEMENT_CHECK} : (#{statement || "type_of% @#{name}"}\n) := @#{name}"
-        axioms = lean_server.declaration_axioms("#{source}\n#{check}").fetch(STATEMENT_CHECK)
+        "The statement of #{name} uses sorry or an axiom: #{statement}" if statement && !(axioms.fetch(STATEMENT_CHECK) - STANDARD_AXIOMS).empty?
       rescue SourceError => e
-        in_source = e.errors.any? { |m| m.line <= source.count("\n") + 1 }
-        return "Lean reported errors:\n#{lean_error_text(e, source)}" if in_source
-
-        problem = statement ? "does not prove #{statement}" : "is not a theorem"
-        "#{name} #{problem}:\n#{e.errors.map(&:text).join("\n\n")}"
-      else
-        "The statement of #{name} uses sorry or an axiom: #{statement}" unless (axioms - STANDARD_AXIOMS).empty?
+        theorem_error_text(e, name, source, statement)
       end
+
+      def theorem_check(check, name, type)
+        # Not autoImplicit: Lean would bind a misspelled name instead of reporting it.
+        "set_option autoImplicit false in theorem _root_.#{check} : (#{type}\n) := @#{name}"
+      end
+
+      def theorem_error_text(error, name, source, statement)
+        name_check = source.count("\n") + 2
+        first = error.errors.map(&:line).min
+        return "Lean could not find #{name}:\n#{errors_text(error.errors.select { it.line == name_check })}" if first == name_check
+
+        # Each theorem check takes two lines.
+        in_theorem, in_statement = error.errors.partition { it.line <= name_check + 2 }
+        # Not only errors before the checks: an open comment is reported after them.
+        return "Lean reported errors:\n#{lean_error_text(error, source)}" if first < name_check || (in_theorem.empty? && !statement)
+        return "#{name} is not a theorem:\n#{errors_text(in_theorem)}" unless in_theorem.empty?
+
+        "#{name} does not prove #{statement}:\n#{errors_text(in_statement)}"
+      end
+
+      def errors_text(errors) = errors.map(&:text).join("\n\n")
 
       # Not Theorem#prove!: it runs on a server of its own, without this one's project and timeout.
       def ruby_theorem_failure(theorem)
