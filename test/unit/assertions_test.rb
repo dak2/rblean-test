@@ -5,15 +5,14 @@ require_relative "../test_helper"
 class AssertionsTest < Minitest::Test
   include RbLean::Test::Assertions
 
-  FakeServer = Struct.new(:listed, :value, :source) do
+  FakeServer = Struct.new(:listed, :value) do
     def eval(_term, _source)
       raise value if value.is_a?(Exception)
 
       value
     end
 
-    def declarations(source)
-      self.source = source
+    def declarations(_source)
       declaration_axioms(nil).map { |name, axioms| RbLean::Declaration.new(name:, axioms:, proof: name != "definition") }
     end
 
@@ -37,13 +36,9 @@ class AssertionsTest < Minitest::Test
     end
   end
 
-  def test_assert_proves_shows_the_lean_of_a_ruby_theorem
-    theorem = RbLean.theorem(:t, "def x := 1") { |n: Nat| n + n == 2 * n }
-    with_axioms("t" => []) { assert_proves(theorem) }
-    assert_equal "def x := 1\nset_option autoImplicit false\n#{theorem.to_lean}", @fake.source
-    with_axioms("t" => ["sorryAx"]) do
-      e = assert_raises(Minitest::Assertion) { assert_proves(theorem) }
-      assert_equal "Proofs depend on axioms beyond propext, Classical.choice, Quot.sound:\nt: sorryAx\n\n#{theorem.to_lean}", e.message
+  def test_assert_proves_takes_a_lemma_only_with_a_ruby_theorem
+    with_axioms("t" => []) do
+      assert_raises(ArgumentError) { assert_proves("", lemma: RbLean.theorem(:t) { 1 + 1 == 2 }) }
     end
   end
 

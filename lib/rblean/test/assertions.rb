@@ -9,8 +9,11 @@ module RbLean
       STATEMENT_CHECK = "rblean_test_statement"
       private_constant :THEOREM_CHECK, :STATEMENT_CHECK
 
-      def assert_proves(source, msg = nil)
-        failure = source.is_a?(Theorem) ? ruby_theorem_failure(source) : lean_proof_failure(source)
+      def assert_proves(source, msg = nil, lemma: nil)
+        # Not ignored: the lemma would look used.
+        raise ArgumentError, "lemma: needs an RbLean.theorem; write the lemma in the Lean text" if lemma && !source.is_a?(Theorem)
+
+        failure = source.is_a?(Theorem) ? ruby_theorem_failure(source, lemma) : lean_proof_failure(source)
         assert failure.nil?, message(msg, "") { failure }
       end
 
@@ -94,12 +97,17 @@ module RbLean
 
       def errors_text(errors) = errors.map(&:text).join("\n\n")
 
-      # Not Theorem#prove!: it runs on a server of its own, without this one's project and timeout.
-      def ruby_theorem_failure(theorem)
-        # Not autoImplicit: Lean would take a misspelled name, or a Ruby constant, for a variable that stands for anything.
-        failure = lean_proof_failure("#{theorem.source}\nset_option autoImplicit false\n#{theorem.to_lean}")
-        # Not the error alone: the Lean it points into is generated, so the test does not show it.
-        "#{failure}\n\n#{theorem.to_lean}" if failure
+      def ruby_theorem_failure(theorem, lemma)
+        RbLean.with_server(lean_server) do
+          theorem.prove!(lemma:)
+          nil
+        rescue SourceError => e
+          "Lean reported errors:\n#{lean_error_text(e, theorem.source)}"
+        rescue ProofError => e
+          "#{e.message}\n\n#{theorem.to_lean}"
+        rescue TermError => e
+          "Lean rejected #{theorem.name}:\n#{e.message}\n\n#{theorem.to_lean}"
+        end
       end
 
       def lean_proof_failure(source)

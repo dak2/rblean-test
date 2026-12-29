@@ -62,7 +62,31 @@ def test_sub_add
 end
 ```
 
-A failure ends with the generated Lean. The proof is `grind`; give other tactics with `by`. To use your own Lean definitions, pass their source, or an `import`, after the name.
+A failure says why the theorem is not proved, then shows its Lean. Without the `where`:
+
+```
+sub_add is false for n = 0, m = 1
+
+theorem sub_add (n : Nat) (m : Nat) :
+    n - m + m = n := by
+  first
+  | grind
+  | (simp_all; done)
+  | (induction n generalizing m <;> grind)
+  | (induction m generalizing n <;> grind)
+```
+
+The values only explain a failure: a test passes by a proof alone.
+
+The proof is RbLean's own; give other tactics with `by`, and theorems that the proof needs with `lemma:`:
+
+```ruby
+assert_proves(reverse_twice, lemma: reverse_joined)
+```
+
+To use your own Lean definitions, pass their source, or an `import`, after the name. Only the theorem and its lemmas are checked for `sorry` and axioms, not every declaration of that source.
+
+Operators and methods keep Lean's meaning: `3 - 5` on `Nat` is `0`. See [where it differs from Ruby's](https://github.com/dak2/rblean#prove-a-theorem-written-in-ruby).
 
 ### Check a proof in a Lean file
 

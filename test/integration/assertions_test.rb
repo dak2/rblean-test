@@ -18,23 +18,42 @@ class AssertionsIntegrationTest < Minitest::Test
   def test_proves_a_theorem_written_in_ruby
     sub_add = RbLean.theorem(:sub_add) { |n: Nat, m: Nat| n - m + m == n }
     assert_proves(sub_add.where { m <= n })
-    # Not the default tactics: they change with RbLean.
-    e = assert_raises(Minitest::Assertion) { assert_proves(sub_add.by("omega")) }
-    assert_match(/\ALean reported errors:\n5:2: omega\nomega could not prove.*\n\ntheorem sub_add \(n : Nat\) \(m : Nat\) :\n/m, e.message)
-    e = assert_raises(Minitest::Assertion) { assert_proves(sub_add.by("sorry")) }
-    assert_match(/^sub_add: sorryAx$/, e.message)
+    e = assert_raises(Minitest::Assertion) { assert_proves(sub_add) }
+    assert_equal "sub_add is false for n = 0, m = 1\n\n#{sub_add.to_lean}", e.message
+    e = assert_raises(Minitest::Assertion) { assert_proves(sub_add.where { m <= n }.by("sorry")) }
+    assert_match(/\Asub_add is proved only by assuming sorryAx\n\ntheorem sub_add/, e.message)
+  end
+
+  def test_shows_no_counterexample_when_lean_finds_none
+    unproved = RbLean.theorem(:t) { |n: Nat| n + n == 2 * n }.by("rfl")
+    undecidable = RbLean.theorem(:t) { |n: Nat| Exists { |k| n == 2 * k } }
+    [unproved, undecidable].each do |theorem|
+      e = assert_raises(Minitest::Assertion) { assert_proves(theorem) }
+      assert_match(/\At is not proved: /, e.message)
+    end
   end
 
   def test_proves_a_ruby_theorem_about_a_lean_definition
-    source = "def double (n : Nat) : Nat := 2 * n"
-    assert_proves(RbLean.theorem(:double_add, source) { |n: Nat| double(n) == n + n })
-    e = assert_raises(Minitest::Assertion) { assert_proves(RbLean.theorem(:t, source) { |n: Nat| duble(n) == n + n }) }
-    assert_match(/Unknown identifier `duble`/, e.message)
+    double = "def double (n : Nat) : Nat := 2 * n"
+    assert_proves(RbLean.theorem(:double_add, double) { |n: Nat| double(n) == n + n })
+    e = assert_raises(Minitest::Assertion) { assert_proves(RbLean.theorem(:t, "#{double}x") { |n: Nat| double(n) == n + n }) }
+    assert_match(/\ALean reported errors:\n1:\d+: def double.*\nUnknown identifier `nx`/, e.message)
   end
 
   def test_rejects_an_unknown_name_in_a_ruby_theorem
     e = assert_raises(Minitest::Assertion) { assert_proves(RbLean.theorem(:t) { |xs: List[Integer]| xs.reverse.reverse == xs }) }
-    assert_match(/Unknown identifier `Integer`/, e.message)
+    assert_match(/\ALean rejected t:\nUnknown identifier `Integer`/, e.message)
+  end
+
+  def test_proves_a_ruby_theorem_with_a_lemma
+    source = "def reverse : List Nat → List Nat\n  | [] => []\n  | x :: xs => reverse xs ++ [x]"
+    twice = RbLean.theorem(:reverse_twice, source) { |xs: List[Nat]| reverse(reverse(xs)) == xs }
+    joined = RbLean.theorem(:reverse_joined, source) { |xs: List[Nat], ys: List[Nat]| reverse([*xs, *ys]) == [*reverse(ys), *reverse(xs)] }
+    assert_proves(twice, lemma: joined)
+    e = assert_raises(Minitest::Assertion) { assert_proves(twice) }
+    assert_match(/\Areverse_twice is not proved: /, e.message)
+    e = assert_raises(Minitest::Assertion) { assert_proves(twice, lemma: joined.by("sorry")) }
+    assert_match(/\Areverse_joined is proved only by assuming sorryAx/, e.message)
   end
 
   def test_rejects_a_source_without_a_proof
