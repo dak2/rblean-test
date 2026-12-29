@@ -100,7 +100,7 @@ module RbLean
       def ruby_theorem_failure(theorem, lemma)
         RbLean.with_server(lean_server) do
           theorem.prove!(lemma:)
-          nil
+          contradiction_text(theorem)
         rescue SourceError => e
           "Lean reported errors:\n#{lean_error_text(e, theorem.source)}"
         rescue ProofError => e
@@ -108,6 +108,16 @@ module RbLean
         rescue TermError => e
           "Lean rejected #{theorem.name}:\n#{e.message}\n\n#{theorem.to_lean}"
         end
+      end
+
+      # Not left to prove!: Lean rightly accepts a theorem about no values, but a test of one checks nothing.
+      def contradiction_text(theorem)
+        return if theorem.hypotheses.empty?
+
+        # Not by generated values: finding none that satisfies the conditions may be bad luck.
+        return unless theorem.with(conclusion: "False", tactics: "grind").prove
+
+        "#{theorem.name} checks nothing: no values satisfy #{theorem.hypotheses.values.join(", ")}\n\n#{theorem.to_lean}"
       end
 
       def lean_proof_failure(source)

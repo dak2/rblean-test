@@ -78,6 +78,8 @@ theorem sub_add (n : Nat) (m : Nat) :
 
 The values only explain a failure: a test passes by a proof alone.
 
+A test also fails when Lean proves that the `where` conditions contradict each other, such as `n > 5 && n < 3`: such a theorem holds for no values at all.
+
 The proof is RbLean's own; give other tactics with `by`, and theorems that the proof needs with `lemma:`:
 
 ```ruby
