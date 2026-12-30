@@ -25,8 +25,7 @@ class DoubleTest < Minitest::Test
   end
 
   def test_ruby_matches_lean_on_chosen_values
-    lean_double = RbLean::Test.server.bind("double", "import Double")
-    [0, 1, 2**64].each { |n| assert_equal lean_double.(n), double(n) }
+    assert_matches_lean("double", [0, 1, 2**64], "import Double") { |n| double(n) }
   end
 
   def test_lean_value
