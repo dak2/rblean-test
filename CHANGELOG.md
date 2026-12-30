@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.7.0](https://github.com/dak2/rblean-test/compare/v0.6.0...v0.7.0) (2026-12-30)
+
+
+### Features
+
+* add assert_matches_lean ([#38](https://github.com/dak2/rblean-test/issues/38)) ([ae4a401](https://github.com/dak2/rblean-test/commit/ae4a401f009f5f964454b1216605eb51d4d29830))
+* prove Ruby theorems with lemmas and say why one is not proved ([#39](https://github.com/dak2/rblean-test/issues/39)) ([7ec94f6](https://github.com/dak2/rblean-test/commit/7ec94f67de7d55792efd201418ee0cd812f8136b))
+
+
+### Bug Fixes
+
+* reject unknown names in a Ruby theorem ([#33](https://github.com/dak2/rblean-test/issues/33)) ([e2d312c](https://github.com/dak2/rblean-test/commit/e2d312ced19ec9a4fd276c209216e57896c5946d))
+
+
+### Performance Improvements
+
+* check a theorem in one Lean request ([#36](https://github.com/dak2/rblean-test/issues/36)) ([05bc2e9](https://github.com/dak2/rblean-test/commit/05bc2e950a60f4e1cbcaec3a98a8e95485515979))
+
 ## [0.6.0](https://github.com/dak2/rblean-test/compare/v0.5.0...v0.6.0) (2026-12-26)
 
 
