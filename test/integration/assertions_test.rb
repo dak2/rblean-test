@@ -56,6 +56,13 @@ class AssertionsIntegrationTest < Minitest::Test
     assert_match(/\Areverse_joined is proved only by assuming sorryAx/, e.message)
   end
 
+  def test_rejects_a_ruby_theorem_whose_conditions_contradict
+    positive = RbLean.theorem(:t) { |n: Int| n + 1 > 1 }.where { n > 0 } # rubocop:disable Style/NumericPredicate
+    assert_proves(positive)
+    e = assert_raises(Minitest::Assertion) { assert_proves(positive.where { n < 0 }) } # rubocop:disable Style/NumericPredicate
+    assert_match(/\At checks nothing: no values satisfy n > 0, n < 0\n\ntheorem t/, e.message)
+  end
+
   def test_rejects_a_source_without_a_proof
     ["", "-- todo", "def x := 1", "#eval 1", "example : Nat := 1"].each do |source|
       e = assert_raises(Minitest::Assertion, source) { assert_proves(source) }
