@@ -104,6 +104,16 @@ end
 
 Without `statement`, a theorem changed to prove something weaker still passes.
 
+### Contradictory hypotheses
+
+A theorem whose hypotheses contradict each other holds for no values, so a typo in one lets a proof of anything pass. `assert_proves` and `assert_theorem` fail when Lean finds such a contradiction:
+
+```
+No values satisfy the hypotheses of t: its proof says nothing. If intended, conclude `False` or pass allow_vacuous: true
+```
+
+Lean does not find every contradiction.
+
 ### Compare a Lean value
 
 `assert_lean_equal` evaluates a Lean term, after an optional source, and compares its value with `assert_equal`. Values come back through `Lean.ToJson`, mapped as in [RbLean's `eval`](https://github.com/dak2/rblean#evaluate-a-lean-term).
