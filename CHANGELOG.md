@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.8.0](https://github.com/dak2/rblean-test/compare/v0.7.0...v0.8.0) (2027-01-02)
+
+
+### Features
+
+* fail when the conditions of a Ruby theorem contradict each other ([#40](https://github.com/dak2/rblean-test/issues/40)) ([7c7cd7f](https://github.com/dak2/rblean-test/commit/7c7cd7f221251d2729f64bba748142f5716ddc9d))
+* fail when the hypotheses of a Lean theorem contradict each other ([#43](https://github.com/dak2/rblean-test/issues/43)) ([3ad39d9](https://github.com/dak2/rblean-test/commit/3ad39d9e0f631a880c53900d884fb08fb197effa))
+
+
+### Bug Fixes
+
+* accept a Ruby theorem that concludes false on purpose ([#42](https://github.com/dak2/rblean-test/issues/42)) ([dcee8be](https://github.com/dak2/rblean-test/commit/dcee8be9a962e1a22cd45db88ce0f16223d91084))
+
 ## [0.7.0](https://github.com/dak2/rblean-test/compare/v0.6.0...v0.7.0) (2026-12-30)
 
 
