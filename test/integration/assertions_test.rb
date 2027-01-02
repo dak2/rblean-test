@@ -60,7 +60,8 @@ class AssertionsIntegrationTest < Minitest::Test
     positive = RbLean.theorem(:t) { |n: Int| n + 1 > 1 }.where { n > 0 } # rubocop:disable Style/NumericPredicate
     assert_proves(positive)
     e = assert_raises(Minitest::Assertion) { assert_proves(positive.where { n < 0 }) } # rubocop:disable Style/NumericPredicate
-    assert_match(/\At checks nothing: no values satisfy n > 0, n < 0\n\ntheorem t/, e.message)
+    assert_match(/\ALean rejected t:\nno values satisfy the conditions of t: n > 0, n < 0\n\ntheorem t/, e.message)
+    assert_proves(RbLean.theorem(:t) { |_n: Int| false }.where { _n > 0 && _n < 0 }) # rubocop:disable Style/NumericPredicate
   end
 
   def test_rejects_a_source_without_a_proof
