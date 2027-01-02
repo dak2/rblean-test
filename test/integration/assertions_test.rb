@@ -64,6 +64,20 @@ class AssertionsIntegrationTest < Minitest::Test
     assert_proves(RbLean.theorem(:t) { |_n: Int| false }.where { _n > 0 && _n < 0 }) # rubocop:disable Style/NumericPredicate
   end
 
+  def test_rejects_a_lean_theorem_whose_hypotheses_contradict
+    vacuous = "theorem t (n : Nat) (h : n > 5) (h' : n < 3) : n = 100 := by omega"
+    message = "No values satisfy the hypotheses of t: its proof says nothing. If intended, conclude `False` or pass allow_vacuous: true"
+    e = assert_raises(Minitest::Assertion) { assert_proves(vacuous) }
+    assert_equal message, e.message
+    e = assert_raises(Minitest::Assertion) { assert_theorem("t", vacuous, statement: "∀ n : Nat, n > 5 → n < 3 → n = 100") }
+    assert_equal message, e.message
+    assert_proves(vacuous, allow_vacuous: true)
+    assert_theorem("t", vacuous, allow_vacuous: true)
+    on_purpose = vacuous.sub("n = 100", "False")
+    assert_proves(on_purpose)
+    assert_theorem("t", on_purpose)
+  end
+
   def test_rejects_a_source_without_a_proof
     ["", "-- todo", "def x := 1", "#eval 1", "example : Nat := 1"].each do |source|
       e = assert_raises(Minitest::Assertion, source) { assert_proves(source) }

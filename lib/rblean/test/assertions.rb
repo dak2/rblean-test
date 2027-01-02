@@ -9,16 +9,17 @@ module RbLean
       STATEMENT_CHECK = "rblean_test_statement"
       private_constant :THEOREM_CHECK, :STATEMENT_CHECK
 
-      def assert_proves(source, msg = nil, lemma: nil)
+      def assert_proves(source, msg = nil, lemma: nil, allow_vacuous: false)
         # Not ignored: the lemma would look used.
         raise ArgumentError, "lemma: needs an RbLean.theorem; write the lemma in the Lean text" if lemma && !source.is_a?(Theorem)
+        raise ArgumentError, "allow_vacuous: needs Lean text; an RbLean.theorem concludes `false` instead" if allow_vacuous && source.is_a?(Theorem)
 
-        failure = source.is_a?(Theorem) ? ruby_theorem_failure(source, lemma) : lean_proof_failure(source)
+        failure = source.is_a?(Theorem) ? ruby_theorem_failure(source, lemma) : lean_proof_failure(source, allow_vacuous)
         assert failure.nil?, message(msg, "") { failure }
       end
 
-      def assert_theorem(name, source = "", msg = nil, statement: nil)
-        failure = lean_theorem_failure(name, source, statement)
+      def assert_theorem(name, source = "", msg = nil, statement: nil, allow_vacuous: false)
+        failure = lean_theorem_failure(name, source, statement, allow_vacuous)
         assert failure.nil?, message(msg, "") { failure }
       end
 
@@ -63,15 +64,18 @@ module RbLean
       end
 
       # Not Server#axioms: Lean reloads the imports when the kind of call changes, and a broken import reads as a missing theorem.
-      def lean_theorem_failure(name, source, statement)
+      def lean_theorem_failure(name, source, statement, allow_vacuous)
         checks = ["#check @#{name}", theorem_check(THEOREM_CHECK, name, "type_of% @#{name}")]
         # Not a comparison of texts: Lean accepts the same statement written another way.
         checks << theorem_check(STATEMENT_CHECK, name, statement) if statement
-        axioms = lean_server.declaration_axioms([source, *checks].join("\n"))
-        extra = axioms.fetch(THEOREM_CHECK) - STANDARD_AXIOMS
+        declarations = lean_server.declarations([source, *checks].join("\n")).to_h { [it.name, it] }
+        extra = declarations.fetch(THEOREM_CHECK).axioms - STANDARD_AXIOMS
         return "#{name} depends on axioms beyond #{STANDARD_AXIOMS.join(", ")}: #{extra.join(", ")}" unless extra.empty?
 
-        "The statement of #{name} uses sorry or an axiom: #{statement}" if statement && !(axioms.fetch(STATEMENT_CHECK) - STANDARD_AXIOMS).empty?
+        unproved = statement ? declarations.fetch(STATEMENT_CHECK).axioms - STANDARD_AXIOMS : []
+        return "The statement of #{name} uses sorry or an axiom: #{statement}" unless unproved.empty?
+
+        vacuous_text([name]) if !allow_vacuous && declarations.fetch(THEOREM_CHECK).vacuous?
       rescue SourceError => e
         theorem_error_text(e, name, source, statement)
       end
@@ -110,7 +114,12 @@ module RbLean
         end
       end
 
-      def lean_proof_failure(source)
+      # Not left to Lean: it rightly accepts a theorem about no values, but a test of one checks nothing.
+      def vacuous_text(names)
+        "No values satisfy the hypotheses of #{names.join(", ")}: its proof says nothing. If intended, conclude `False` or pass allow_vacuous: true"
+      end
+
+      def lean_proof_failure(source, allow_vacuous)
         declarations = lean_server.declarations(source)
       rescue SourceError => e
         "Lean reported errors:\n#{lean_error_text(e, source)}"
@@ -120,8 +129,10 @@ module RbLean
           "#{d.name}: #{rest.join(", ")}" unless rest.empty?
         end
         return "Proofs depend on axioms beyond #{STANDARD_AXIOMS.join(", ")}:\n#{extra.uniq.join("\n")}" unless extra.empty?
+        return "Lean found nothing to prove: the source has no theorem or example of a proposition." if declarations.none?(&:proof?)
 
-        "Lean found nothing to prove: the source has no theorem or example of a proposition." if declarations.none?(&:proof?)
+        vacuous = declarations.select(&:vacuous?).map(&:name).uniq
+        vacuous_text(vacuous) unless allow_vacuous || vacuous.empty?
       end
     end
   end

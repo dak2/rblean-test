@@ -39,6 +39,7 @@ class AssertionsTest < Minitest::Test
   def test_assert_proves_takes_a_lemma_only_with_a_ruby_theorem
     with_axioms("t" => []) do
       assert_raises(ArgumentError) { assert_proves("", lemma: RbLean.theorem(:t) { 1 + 1 == 2 }) }
+      assert_raises(ArgumentError) { assert_proves(RbLean.theorem(:t) { 1 + 1 == 2 }, allow_vacuous: true) }
     end
   end
 
